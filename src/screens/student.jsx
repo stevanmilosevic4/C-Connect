@@ -4,31 +4,21 @@ import { Button, Card, Avatar, Chip, StatusPill } from '../ds/index.jsx';
 import { Icon } from '../icons.jsx';
 import {
   AppBar, RoundBtn, Screen, SectionLabel, StatTile, ListRow, statusPill, pinColor,
-  TierLadder, TerminalProgress, HistoryLog,
+  HistoryLog,
 } from '../shell.jsx';
-import { tiers, requests, fairs, giftHistory, schools, school, rewardFor, allCountries, citiesIn, schoolsIn } from '../data.js';
+import { tiers, requests, fairs, schools, school, rewardFor, allCountries, citiesIn, schoolsIn } from '../data.js';
 import { SchoolsMap } from '../components/SchoolsMap.jsx';
 import { CountryPicker } from '../components/CountryPicker.jsx';
+import { ConstructorBanner, useMyPoints, WalletStrip, LevelProgress } from './points.jsx';
+import { submitActivity } from '../lib/points-store.js';
+import { fmt } from '../points.js';
 
 const tierName = (k) => tiers.find((t) => t.key === k)?.name || k;
 
-// Celebration shown once an ambassador reaches the top "Constructor" tier.
-function ConstructorBanner() {
-  return (
-    <div style={{ background: 'linear-gradient(135deg,#00204D 0%,#0a3a72 100%)', borderRadius: 'var(--radius-md)',
-      padding: '14px 15px', color: '#fff', border: '1px solid rgba(255,255,255,0.12)' }}>
-      <div style={{ fontSize: 24, lineHeight: 1 }}>🎉🚀✨</div>
-      <div style={{ fontWeight: 900, fontSize: 18, marginTop: 8 }}>You’re officially a Constructor!</div>
-      <div style={{ fontSize: 13, lineHeight: 1.6, color: 'rgba(255,255,255,0.85)', marginTop: 6 }}>
-        Congratulations — this is the top tier, and it looks amazing on you. ⚡ In <strong style={{ fontWeight: 700, color: '#fff' }}>Constructor Theory</strong>, a constructor is something that can cause a change and then <strong style={{ fontWeight: 700, color: '#fff' }}>do it again, reliably</strong> — proven, repeatable success. That’s you now: students reach Constructor University Bremen through you, again and again. You’ve become what the university is named after. Keep going — keep constructing the future. 🚀
-      </div>
-    </div>
-  );
-}
-
 // ============ DASHBOARD ============
 export function Dashboard({ me, nav, role }) {
-  const nextTier = tiers[tiers.findIndex((t) => t.key === me.level) + 1];
+  const sm = useMyPoints(me.who);
+  const level = sm.level;
   return (
     <>
       <AppBar
@@ -43,20 +33,19 @@ export function Dashboard({ me, nav, role }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--cu-navy)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-                <Icon name={tiers.find((t) => t.key === me.level).icon} size={18} color="#fff" /></span>
+                <Icon name={tiers.find((t) => t.key === level).icon} size={18} color="#fff" /></span>
               <div>
-                <div style={{ fontWeight: 900, fontSize: 17, color: 'var(--cu-navy)' }}>{tierName(me.level)}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Active · maintaining ✓</div>
+                <div style={{ fontWeight: 900, fontSize: 17, color: 'var(--cu-navy)' }}>{tierName(level)}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{fmt(sm.lifetime)} lifetime points</div>
               </div>
             </div>
             <button onClick={() => nav.setTab('status')} style={{ background: 'none', border: 'none', cursor: 'pointer',
               color: 'var(--cu-mobility-blue)', fontWeight: 600, fontSize: 13, display: 'flex', alignItems: 'center', gap: 2 }}>
-              Status <Icon name="chevronRight" size={15} />
+              Points <Icon name="chevronRight" size={15} />
             </button>
           </div>
-          {me.level === 'constructor'
-            ? <ConstructorBanner />
-            : <TerminalProgress tierKey={me.level} value={me.progress} max={me.progressMax} />}
+          <WalletStrip sm={sm} onClick={() => nav.go('points-history')} />
+          {level === 'constructor' ? <ConstructorBanner /> : <LevelProgress sm={sm} />}
         </Card>
 
         <div style={{ display: 'flex', gap: 10 }}>
@@ -66,15 +55,22 @@ export function Dashboard({ me, nav, role }) {
             onClick={() => nav.go('refer-student')}>Refer student</Button>
         </div>
 
+        <div style={{ display: 'flex', gap: 10 }}>
+          <Button variant="primary" size="md" block iconLeft={<Icon name="zap" size={18} />}
+            onClick={() => nav.go('earn')}>Earn points</Button>
+          <Button variant="secondary" size="md" block iconLeft={<Icon name="bag" size={18} />}
+            onClick={() => nav.go('rewards')}>Rewards</Button>
+        </div>
+
         <SectionLabel>Earn &amp; resources</SectionLabel>
         {role === 'alumni' ? (
           <ListRow icon="award" iconColor="var(--cu-mobility-blue)" title="Answer an interview"
-            sub={`20 questions · €${rewardFor('interview')}`}
+            sub={`20 questions · +${fmt(rewardFor('interview'))} pts`}
             right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
             onClick={() => nav.go('interview')} />
         ) : (
           <ListRow icon="camera" iconColor="var(--cu-mobility-blue)" title="Make a video"
-            sub={`Day in the life · €${rewardFor('video')}`}
+            sub={`Day in the life · +${fmt(rewardFor('video'))} pts`}
             right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
             onClick={() => nav.go('make-video')} />
         )}
@@ -83,7 +79,7 @@ export function Dashboard({ me, nav, role }) {
           right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
           onClick={() => nav.go('brochures')} />
         <ListRow icon="edit" iconColor="var(--cu-healthy-green)" title="Sign-up sheet"
-          sub="Collect interested students’ details"
+          sub="+5 pts per confirmed lead"
           right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
           onClick={() => nav.go('signup-sheet')} />
         <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager"
@@ -566,8 +562,9 @@ export function ReqSent({ nav }) {
 }
 
 // ============ LOG VISIT (photos) ============
-export function LogVisit({ nav, params, role }) {
+export function LogVisit({ nav, params, role, me }) {
   const s = school(params.id);
+  const [report, setReport] = React.useState('');
   const [photos, setPhotos] = React.useState([1, 2]);
   const [seq, setSeq] = React.useState(3);
   return (
@@ -598,29 +595,34 @@ export function LogVisit({ nav, params, role }) {
         </div>
         <div>
           <label style={lbl}>How did it go? (optional)</label>
-          <textarea className="cu-input" rows={2} placeholder="A line about the visit…" style={{ marginTop: 6 }} />
+          <textarea className="cu-input" rows={2} placeholder="A line about the visit…" value={report}
+            onChange={(e) => setReport(e.target.value)} style={{ marginTop: 6 }} />
         </div>
         <Card variant="success" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--cu-healthy-green)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <Icon name="gift" size={22} color="#fff" /></span>
           <div>
-            <div style={{ fontSize: 12.5, color: '#066b54' }}>Quest reward — on approval</div>
-            <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>€{rewardFor('visit', role)} gift card</div>
+            <div style={{ fontSize: 12.5, color: '#066b54' }}>Quest reward — once the school confirms</div>
+            <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+{fmt(rewardFor('visit', role))} points</div>
           </div>
         </Card>
-        <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center' }}>
-          Visits over 5 hours may be adjusted by your Regional Manager.
+        <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
+          We email {s.contact !== '—' ? s.contact : 'the school'} a one-click “Did this visit happen?”. No reply in 7 days → a supervisor checks your photos. 5h+ visits: claim the long-event bonus in Earn.
         </div>
         <Button variant="primary" size="lg" block disabled={!photos.length}
-          onClick={() => nav.reset('home')}>Submit quest</Button>
+          onClick={() => {
+            if (me?.who) submitActivity({ who: me.who, act: 'visit', role, note: s.name,
+              evidence: `${photos.length} photos${report ? ' · ' + report : ''} · school confirmation email sent` });
+            nav.reset('home');
+          }}>Submit quest</Button>
       </Screen>
     </>
   );
 }
 
 // ============ FAIRS ============
-export function Fairs({ role }) {
+export function Fairs({ role, nav, me }) {
   const [going, setGoing] = React.useState(fairs.filter((f) => f.mine).map((f) => f.id));
   const reward = rewardFor('fair', role);
   return (
@@ -632,11 +634,11 @@ export function Fairs({ role }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <Icon name="gift" size={20} color="#fff" /></span>
           <div>
-            <div style={{ fontSize: 12.5, color: '#066b54' }}>Attend a fair to earn</div>
-            <div style={{ fontWeight: 900, fontSize: 20, color: '#066b54', lineHeight: 1.1 }}>€{reward}</div>
+            <div style={{ fontSize: 12.5, color: '#066b54' }}>Staff a fair to earn</div>
+            <div style={{ fontWeight: 900, fontSize: 20, color: '#066b54', lineHeight: 1.1 }}>+{fmt(reward)} pts</div>
           </div>
-          <div style={{ fontSize: 11.5, color: '#066b54', marginLeft: 'auto', maxWidth: 132, lineHeight: 1.4, textAlign: 'right' }}>
-            Events over 5 hours may be adjusted by your Regional Manager.
+          <div style={{ fontSize: 11.5, color: '#066b54', marginLeft: 'auto', maxWidth: 140, lineHeight: 1.4, textAlign: 'right' }}>
+            Check in with the stand code — credited instantly. 5h+ events earn a bonus.
           </div>
         </Card>
         {fairs.map((f) => {
@@ -656,83 +658,19 @@ export function Fairs({ role }) {
                 <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
                   <Icon name="users" size={14} style={{ display: 'inline', verticalAlign: -2 }} /> {f.going} ambassadors going
                 </span>
-                <Button variant={on ? 'secondary' : 'accent'} size="sm"
-                  onClick={() => setGoing((g) => on ? g.filter((x) => x !== f.id) : [...g, f.id])}>
-                  {on ? 'Going ✓' : 'Sign up'}
-                </Button>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {on && nav && (
+                    <Button variant="primary" size="sm" onClick={() => nav.go('fair-checkin', { id: f.id })}>Check in</Button>
+                  )}
+                  <Button variant={on ? 'secondary' : 'accent'} size="sm"
+                    onClick={() => setGoing((g) => on ? g.filter((x) => x !== f.id) : [...g, f.id])}>
+                    {on ? 'Going ✓' : 'Sign up'}
+                  </Button>
+                </div>
               </div>
             </Card>
           );
         })}
-      </Screen>
-    </>
-  );
-}
-
-// ============ STATUS (tier + Constructor Theory + rewards) ============
-export function Status({ me }) {
-  const cur = tiers.find((t) => t.key === me.level);
-  return (
-    <>
-      <AppBar title="Your status" navy
-        right={<span style={{ fontFamily: 'var(--font-mono)', color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>C&gt;</span>} />
-      <Screen bg="var(--surface-subtle)" pad={false}>
-        <div style={{ background: 'var(--cu-navy)', padding: '8px 18px 22px', color: '#fff' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ width: 54, height: 54, borderRadius: '50%', background: 'rgba(255,255,255,0.1)',
-              border: '2px solid rgba(255,255,255,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-              <Icon name={cur.icon} size={28} color="#fff" /></span>
-            <div>
-              <div style={{ fontSize: 12, letterSpacing: 'var(--ls-label)', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Current tier</div>
-              <div style={{ fontWeight: 900, fontSize: 26, lineHeight: 1.1 }}>{cur.name}</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)' }}>{cur.tag}</div>
-            </div>
-          </div>
-          <div style={{ marginTop: 16 }}>
-            {me.level === 'constructor' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#fff' }}>
-                <span style={{ fontSize: 17 }}>🎉</span> Officially a Constructor — proven, repeatable success.
-              </div>
-            ) : (
-              <TerminalProgress tierKey={me.level} value={me.progress} max={me.progressMax} />
-            )}
-          </div>
-        </div>
-
-        <div style={{ padding: '16px 16px 22px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {me.level === 'constructor' ? <ConstructorBanner /> : (
-            <Card style={{ display: 'flex', flexDirection: 'column', gap: 8, borderLeft: '3px solid var(--cu-mobility-blue)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <Icon name="atom" size={18} color="var(--cu-mobility-blue)" />
-                <span style={{ fontWeight: 900, fontSize: 14.5, color: 'var(--cu-navy)' }}>What’s a Constructor?</span>
-              </div>
-              <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-body)' }}>
-                In physics, <strong style={{ fontWeight: 700 }}>Constructor Theory</strong> describes the world by which
-                transformations are <em style={{ fontStyle: 'normal', fontWeight: 700 }}>possible</em> — and a
-                <strong style={{ fontWeight: 700 }}> constructor</strong> is something that can cause a change
-                and then <strong style={{ fontWeight: 700 }}>do it again, reliably</strong>. The university is
-                named after exactly this idea. Your journey here mirrors it.
-              </div>
-            </Card>
-          )}
-
-          <SectionLabel>Your journey</SectionLabel>
-          <TierLadder current={me.level} />
-
-          <SectionLabel>Gift card history</SectionLabel>
-          <Card style={{ display: 'flex', flexDirection: 'column', gap: 0, padding: 0, overflow: 'hidden' }}>
-            {giftHistory.map((g, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '11px 13px', borderTop: i ? '1px solid var(--border-subtle)' : 'none' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <Icon name="gift" size={17} color="var(--cu-healthy-green)" />
-                  <span style={{ fontSize: 13.5, color: 'var(--text-body)' }}>{g.school}</span>
-                </div>
-                <span style={{ fontWeight: 900, fontSize: 14, color: 'var(--cu-healthy-green)' }}>€{g.amount}</span>
-              </div>
-            ))}
-          </Card>
-        </div>
       </Screen>
     </>
   );
@@ -753,7 +691,7 @@ export function Profile({ me, nav, onSignOut }) {
           </div>
         </Card>
         <SectionLabel>Account</SectionLabel>
-        <ListRow icon="award" iconColor="var(--cu-mobility-blue)" title="Your status" sub={tierName(me.level) + ' tier'} right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.setTab('status')} />
+        <ListRow icon="award" iconColor="var(--cu-mobility-blue)" title="Points & status" sub="Wallet, rewards, leaderboard" right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.setTab('status')} />
         <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager" sub="Message or email them" right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('contact-rm')} />
         <ListRow icon="settings" iconColor="var(--neutral-600)" title="Settings & notifications" right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('settings')} />
         <ListRow icon="logout" iconColor="var(--cu-diversity-red)" title="Sign out" onClick={onSignOut} />
@@ -763,17 +701,18 @@ export function Profile({ me, nav, onSignOut }) {
 }
 
 // ============ REFER A STUDENT ============
-export function ReferStudent({ nav }) {
+export function ReferStudent({ nav, me }) {
   const [referCountry, setReferCountry] = React.useState('');
+  const [name, setName] = React.useState('');
   return (
     <>
       <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Refer a student" />
       <Screen bg="var(--surface-subtle)">
         <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>
-          Know a student who would thrive at Constructor University Bremen? Refer them — if they enrol, you receive a €200 Amazon gift card.
+          Know a student who would thrive at Constructor University Bremen? Refer them. They get a link to confirm their interest — then your points start.
         </div>
         <div><label style={lbl}>Student name</label>
-          <input className="cu-input" placeholder="Full name" style={{ marginTop: 6 }} /></div>
+          <input className="cu-input" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} style={{ marginTop: 6 }} /></div>
         <div><label style={lbl}>Their school</label>
           <input className="cu-input" placeholder="Current school" style={{ marginTop: 6 }} /></div>
         <div><label style={lbl}>Country of school</label>
@@ -789,12 +728,17 @@ export function ReferStudent({ nav }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <Icon name="gift" size={22} color="#fff" /></span>
           <div>
-            <div style={{ fontSize: 12.5, color: '#066b54' }}>Referral reward — when they enrol</div>
-            <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>€200 Amazon gift card</div>
+            <div style={{ fontSize: 12.5, color: '#066b54' }}>+10 confirmed · +100 applies · when they enrol</div>
+            <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+2,000 points</div>
+            <div style={{ fontSize: 11.5, color: '#066b54' }}>Enough for a €200 gift card in Rewards</div>
           </div>
         </Card>
         <Button variant="primary" size="lg" block iconRight={<Icon name="arrowRight" size={18} />}
-          onClick={() => nav.reset('home')}>Send referral</Button>
+          onClick={() => {
+            if (me?.who) submitActivity({ who: me.who, act: 'lead', role: 'student', note: name || 'Referred student',
+              evidence: 'Awaiting the student’s confirmation link' });
+            nav.reset('home');
+          }}>Send referral</Button>
       </Screen>
     </>
   );

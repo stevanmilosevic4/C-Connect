@@ -7,7 +7,7 @@
 > Tags: **[Decided]** settled · **[Idea]** proposed, not final · **[Open]** needs a decision ·
 > _In app_ / _Partly in app_ / _Not yet_ = where the current demo stands.
 >
-> _Last updated: 2026-12-11._
+> _Last updated: 2026-12-11 (points system built — full spec in [POINTS.md](POINTS.md))._
 
 ---
 
@@ -31,8 +31,8 @@
 ## 1. Vision — a gamified recruitment engine
 - **[Decided]** The app turns students, alumni and parents into recruiters, and should be **fun** — gamification is the core, not a nice-to-have.
 - **[Decided]** Students log in and **earn points + money + merch + status** for recruitment activities. (Almost) every approved activity earns something.
-- **[Open]** Define the **points value for every activity** (see §3, §12).
-- _Partly in app_: tiers (Catalyst → Builder → Constructor) and € rewards exist; a real **points** system does not yet.
+- **[Decided]** Points value for every activity — see [POINTS.md](POINTS.md).
+- _In app_: full points system — wallet, earn catalog, rewards store, history, leaderboard, supervisor queue, RM admin.
 
 <a id="2-people"></a>
 ## 2. People & engagement model (WhatsApp, RMs, student assistants)
@@ -45,10 +45,11 @@
 <a id="3-economy"></a>
 ## 3. Points & rewards economy
 - **[Decided]** Every **approved** activity = **points**. Points drive tier/level progression.
-- **[Decided]** Reward **types**: (a) **cash** per activity (e.g. a school visit = €50), (b) **merch**, (c) **Amazon gift cards** (selective), (d) **high-value perks** (housing, tuition — see §11).
+- **[Decided 2026-12-11]** **No cash** — non-profit status. Everything is **points**. Points buy (a) **gift cards** (Builder+, max €100/month), (b) **merch**, (c) **experiences**, (d) **level perks** (housing, scholarship — university approval). Budget anchor: 10 pts ≈ €1.
+- **[Decided]** Lifetime points drive the level; balance is spendable; school/lead points are **locked** until an outcome.
 - **[Decided — anti-fraud]** **Amazon gift cards NOT for adding school lists.** If adding a list pays cash/gift cards, people submit **fake lists** to farm rewards. Lists/leads must be **verified** before any monetary reward; adding a list earns **points only**, pending approval.
 - **[Decided]** If a student **enrolls later from a lead** a person gave us: we **can't pay cash**, but we **can give something** (non-cash reward — points, merch, perk).
-- **[Open]** Set the point values + which reward type each activity pays (draft in §4 / §12).
+- **[Decided]** Point values + verification per activity → [POINTS.md §3](POINTS.md#3-points-table).
 
 <a id="4-activities"></a>
 ## 4. Earning activities — the catalog
@@ -78,7 +79,8 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **Local-language** translation / content.
 - Bring a **prospective student** to a Constructor event.
 
-> **[Open] Draft points proposal** (starting point, numbers to confirm): profile 10 · add verified school 15 · verified lead 10 (+bonus on enrol) · completed visit 100 (+€) · fair 150 (+€) · day-in-life video 75 (+€25) · reel 40 · photo set 20 · alumni interview 75 (+€25) · refer→enrol 500 (+€200) · influencer post 100–500 by reach. **Not final.**
+> **[Decided] Points (v1):** profile 20 · training 50 · visit 250 (alumni 500) · fair 500 (alumni 1,000) · info session 300 · add school 20🔒 · lead 10🔒 → applies +100 → enrols +2,000 · day-in-life 250 · interview 250 · reel 100 · photo set 50 · social post 30 · creator 200–1,000 · train session 150 · activated trainee 100 · peer review 5. Full table: [POINTS.md](POINTS.md).
+- **[Decided]** **Constructor-level ambassadors train new ambassadors** and earn (+150 per session, +100 per trainee who completes a first activity).
 
 <a id="5-email"></a>
 ## 5. School-visit email flow
@@ -127,6 +129,7 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **[Decided]** Admin **assigns who the RMs are** in the system.
 - **[Decided]** Recruiters (admin) can **turn off / disable a school** for a period.
 - **[Decided]** Admin approves / overrides join requests and activities.
+- **[Decided]** **Verification layers** to keep RM work near zero: Auto (codes, school 1-click confirmation, lead opt-in, Salesforce) → **Student assistants / Builder+ peer reviewers** → Marketing (content) → RM only for escalations & RM trips. Admin fulfils rewards in **one monthly batch**. _In app: Student Assistant role + RM Points & rewards screen._
 
 <a id="10-integrations"></a>
 ## 10. Integrations
@@ -137,7 +140,7 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 
 <a id="11-rewards"></a>
 ## 11. Rewards catalog & non-profit constraints
-- **[Decided]** Cash per activity; **merch** tiers; **Amazon gift cards** (selective); **high-value perks**.
+- **[Decided]** ~~Cash per activity~~ → **no cash** (non-profit). Rewards store: merch, gift cards, experiences, level perks — see [POINTS.md §5](POINTS.md#5-rewards-store).
 - **[Idea] High-value perks for first-years who reach a level:**
   - **Guaranteed campus housing for Year 2 & Year 3.**
   - Potentially **~7% off tuition** (scholarship).
@@ -146,10 +149,12 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 
 <a id="12-open"></a>
 ## 12. Open questions / decisions needed
-- [ ] **Point values** for every activity → build the full table (draft in §4).
-- [ ] Which activities pay **cash vs gift card vs points-only vs perk**.
-- [ ] **Anti-fraud**: how leads/lists get **verified** before any monetary reward.
+- [x] **Point values** for every activity → [POINTS.md](POINTS.md).
+- [x] Cash vs gift card vs points → **all points, no cash**; points redeem in the store.
+- [x] **Anti-fraud**: locked points until outcome, Salesforce dedupe, caps, double opt-in, trusted fast-track + audits.
+- [ ] **Finance check** on gift-card tax treatment for a non-profit.
 - [ ] **Non-profit / legal** limits on cash, gift cards, tuition discount, housing guarantee.
 - [ ] **Merch contents** per tier.
 - [ ] **Salesforce / SharePoint / email-provider** specifics (which orgs, auth, send-as).
-- [ ] Move the app from a **tier-by-counts** model to a **points** model.
+- [x] Move the app from a **tier-by-counts** model to a **points** model.
+- [ ] Tune point values after the first season (Winter 2026/27).

@@ -3,7 +3,9 @@ import React from 'react';
 import { Button, Card, Badge, StatusPill, Avatar, Chip } from '../ds/index.jsx';
 import { Icon } from '../icons.jsx';
 import { AppBar, RoundBtn, Screen, SectionLabel, StatTile, ListRow, statusPill, pinColor } from '../shell.jsx';
-import { schools, inbox, fairs, ambassadors, school, countries } from '../data.js';
+import { schools, inbox, fairs, school, countries } from '../data.js';
+import { usePoints, summary, queueFor, PEOPLE } from '../lib/points-store.js';
+import { fmt } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
 
@@ -127,6 +129,26 @@ export function ParentProfile({ me, nav, onSignOut }) {
 }
 
 // ============ RM — INBOX ============
+// Points summary for the RM: only what needs them, one tap away.
+function PointsBanner({ nav }) {
+  const s = usePoints();
+  const esc = queueFor(s, 'rm').length;
+  const rewards = s.redemptions.filter((r) => r.status === 'requested').length;
+  return (
+    <button onClick={() => nav.go('points-admin')} style={{ display: 'flex', alignItems: 'center', gap: 11, width: '100%', textAlign: 'left',
+      background: 'var(--cu-navy)', color: '#fff', border: 'none', borderRadius: 'var(--radius-md)', padding: '12px 13px', cursor: 'pointer' }}>
+      <span style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+        <Icon name="zap" size={19} color="#fff" /></span>
+      <span style={{ flex: 1 }}>
+        <span style={{ display: 'block', fontWeight: 900, fontSize: 14.5 }}>Points & rewards</span>
+        <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
+          {esc ? `${esc} escalation${esc > 1 ? 's' : ''} need you` : 'Nothing needs you'} · {rewards} rewards in this month’s batch</span>
+      </span>
+      <Icon name="chevronRight" size={18} color="rgba(255,255,255,0.7)" />
+    </button>
+  );
+}
+
 export function RMInbox({ me, nav }) {
   const [country, setCountry] = React.useState('All');
   const list = inbox.filter((it) => country === 'All' || school(it.school).country === country);
@@ -136,6 +158,7 @@ export function RMInbox({ me, nav }) {
         subtitle={`${country === 'All' ? 'All countries' : country} · ${list.length} awaiting you`}
         right={<RoundBtn name="bell" badge onClick={() => nav.go('notifications')} />} />
       <Screen bg="var(--surface-subtle)">
+        <PointsBanner nav={nav} />
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
           <Chip active={country === 'All'} onClick={() => setCountry('All')}>All countries</Chip>
           {countries.map((c) => (
@@ -334,24 +357,32 @@ export function AddSchool({ nav }) {
 }
 
 // ============ RM — PEOPLE (ambassadors) ============
-export function RMPeople() {
-  const [f, setF] = React.useState('active');
+const LEVEL_NAME = { catalyst: 'Catalyst', builder: 'Builder', constructor: 'Constructor' };
+export function RMPeople({ nav }) {
+  const [f, setF] = React.useState('points');
+  const s = usePoints();
+  const rows = Object.keys(PEOPLE).map((who) => ({ who, ...PEOPLE[who], ...summary(s, who) }));
+  const order = { constructor: 0, builder: 1, catalyst: 2 };
+  rows.sort(f === 'tier' ? (a, b) => order[a.level] - order[b.level] || b.lifetime - a.lifetime : (a, b) => b.lifetime - a.lifetime);
   return (
     <>
-      <AppBar title="Ambassadors" subtitle="Activity & tiers" right={<RoundBtn name="search" />} />
+      <AppBar title="Ambassadors" subtitle="Points, levels & activity" right={<RoundBtn name="search" />} />
       <Screen bg="var(--surface-subtle)">
         <div style={{ display: 'flex', gap: 8 }}>
-          <Chip active={f === 'active'} onClick={() => setF('active')}>Active</Chip>
-          <Chip active={f === 'tier'} onClick={() => setF('tier')}>By tier</Chip>
+          <Chip active={f === 'points'} onClick={() => setF('points')}>By points</Chip>
+          <Chip active={f === 'tier'} onClick={() => setF('tier')}>By level</Chip>
         </div>
-        {ambassadors.map((a) => (
-          <Card key={a.name} style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+        {nav && <ListRow icon="zap" iconColor="var(--cu-healthy-green)" title="Points & rewards" sub="Escalations · monthly batch · points table"
+          right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('points-admin')} />}
+        {rows.map((a) => (
+          <Card key={a.who} style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
             <Avatar name={a.name} size={42} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)' }}>{a.name}</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{a.role} · {a.visits} quests · €{a.earned}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+                {a.role === 'alumni' ? 'Alumni' : 'Student'} · {fmt(a.lifetime)} pts{a.pending ? ` · ${fmt(a.pending)} pending` : ''}{a.trusted ? ' · trusted' : ''}</div>
             </div>
-            <Badge variant={a.level === 'Constructor' ? 'navy' : 'outline'}>{a.level}</Badge>
+            <Badge variant={a.level === 'constructor' ? 'navy' : 'outline'}>{LEVEL_NAME[a.level]}</Badge>
           </Card>
         ))}
         <SectionLabel>Submitted photos · review</SectionLabel>

@@ -59,13 +59,17 @@ only module screens import; it degrades gracefully when unconfigured).
 The app reproduces the design's review surface: a side-rail role switcher next to
 an iOS device frame. Four ambassador experiences:
 
-- **Student / Alumni** — dashboard with Constructor-Theory tier progress, the
+- **Student / Alumni** — dashboard with points wallet + level progress, the
   schools map, school detail + history, the 2-step visit request → email preview →
-  approval flow, log-visit (photos), fairs, the **Status** screen explaining the
-  Catalyst → Builder → Constructor tiers, and profile.
+  approval flow, log-visit (photos), fairs with check-in codes, the **Points** tab
+  (earn catalog, rewards store, history, leaderboard, train & mentor), and profile.
+- **Student Assistant** — review queue for submissions the system can't auto-verify.
 - **Parent** — contribution dashboard, add-school / refer-student, contacts.
 - **Regional Manager** — country inbox, request review (approve / decline & send),
-  fair management, school database, ambassador activity.
+  fair management, school database, ambassador activity, **Points & rewards** admin.
+
+The points system is specified in [`docs/POINTS.md`](docs/POINTS.md); its rules
+live in `src/points.js` and the shared demo ledger in `src/lib/points-store.js`.
 
 ## Project layout
 
@@ -79,6 +83,9 @@ src/
   shell.jsx           AppBar, TabBar, MapView, TierLadder, TerminalProgress, …
   screens/student.jsx Student & Alumni screens
   screens/other.jsx   Parent & Regional Manager screens
+  screens/points.jsx  Points system screens (all roles)
+  points.js           Points rules: activities, levels, rewards, fraud rules
+  lib/points-store.js Shared points ledger (localStorage + Supabase mirror)
   app.jsx             Router, role switcher, login & role-select
   Root.jsx            Review shell (rail + device frame)
   main.jsx            Entry point

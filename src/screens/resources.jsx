@@ -6,6 +6,8 @@ import { Icon } from '../icons.jsx';
 import { AppBar, RoundBtn, Screen, SectionLabel } from '../shell.jsx';
 import { brochures, rewardFor, me as ME } from '../data.js';
 import { submitWork } from '../lib/api.js';
+import { submitActivity } from '../lib/points-store.js';
+import { fmt } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
 
@@ -17,7 +19,7 @@ function RewardCard({ amount, when, label = 'Reward' }) {
         <Icon name="gift" size={22} color="#fff" /></span>
       <div>
         <div style={{ fontSize: 12.5, color: '#066b54' }}>{label}{when ? ` — ${when}` : ''}</div>
-        <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>€{amount}</div>
+        <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+{fmt(amount)} points</div>
       </div>
     </Card>
   );
@@ -78,6 +80,8 @@ export function MakeVideo({ nav, role }) {
     try {
       await submitWork({ kind: 'video', file, meta: {
         amount, role, title: 'Day in the life', ambassadorName: ME[role]?.name } });
+      if (ME[role]?.who) submitActivity({ who: ME[role].who, act: 'day_in_life', role, note: file?.name || 'Day in the life',
+        evidence: 'Video uploaded · marketing review' });
       setSent(true);
     } catch (e) { setErr(e.message || 'Something went wrong. Please try again.'); }
     finally { setBusy(false); }
@@ -85,7 +89,7 @@ export function MakeVideo({ nav, role }) {
 
   if (sent) return (
     <Sent nav={nav} title="Video submitted"
-      body={`Your “Day in the life” video has been sent to your Regional Manager for review. Once approved, your €${amount} gift card is released.`} />
+      body={`Your “Day in the life” video has been sent to marketing for review. Once approved, ${fmt(amount)} points are added to your balance.`} />
   );
 
   if (lock) {
@@ -102,13 +106,13 @@ export function MakeVideo({ nav, role }) {
               <div style={{ fontWeight: 900, fontSize: 16, color: verified ? '#066b54' : 'var(--cu-navy)' }}>
                 {verified ? 'Completed for this year' : 'Submitted — in review'}</div>
               <div style={{ fontSize: 12.5, color: verified ? '#066b54' : 'var(--text-muted)' }}>
-                {verified ? `€${amount} reward earned` : 'Awaiting your Regional Manager'}</div>
+                {verified ? `+${fmt(amount)} points earned` : 'Awaiting marketing review'}</div>
             </div>
           </Card>
           <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.55 }}>
             {verified
-              ? <>The “Day in the life” video is a <strong style={{ fontWeight: 700 }}>once-a-year</strong> reward. Your Regional Manager verified your video, so you’re all set until next year. You can make another from <strong style={{ fontWeight: 700 }}>{lock.availableOn}</strong>.</>
-              : <>You’ve already submitted a video. Once your Regional Manager verifies it, your €{amount} reward is released — and the next video unlocks a year later.</>}
+              ? <>The “Day in the life” video is a <strong style={{ fontWeight: 700 }}>once-a-year</strong> reward. Marketing approved your video, so you’re all set until next year. You can make another from <strong style={{ fontWeight: 700 }}>{lock.availableOn}</strong>.</>
+              : <>You’ve already submitted a video. Once marketing approves it, your {fmt(amount)} points are released — and the next video unlocks a year later.</>}
           </div>
           <div style={{ flex: 1, minHeight: 4 }} />
           <Button variant="secondary" size="lg" block onClick={() => nav.back()}>Back</Button>
@@ -122,7 +126,7 @@ export function MakeVideo({ nav, role }) {
       <Screen bg="var(--surface-subtle)">
         <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.55 }}>
           Film a short <strong style={{ fontWeight: 700 }}>“Day in the life of a student”</strong> video — a real,
-          natural look at studying at Constructor University Bremen. Earn a <strong style={{ fontWeight: 700 }}>€{amount} gift card</strong> when it’s approved.
+          natural look at studying at Constructor University Bremen. Earn <strong style={{ fontWeight: 700 }}>{fmt(amount)} points</strong> when it’s approved.
         </div>
         <RewardCard amount={amount} when="on approval" label="Video reward" />
 
@@ -360,7 +364,7 @@ export function Interview({ nav, role }) {
 
   if (sent) return (
     <Sent nav={nav} title="Interview submitted"
-      body={`Thank you for sharing your story. Your interview has been sent to your Regional Manager. Once reviewed, your €${amount} reward is released.`} />
+      body={`Thank you for sharing your story. Your interview has been sent to marketing. Once approved, ${fmt(amount)} points are added to your balance.`} />
   );
 
   return (
@@ -368,7 +372,7 @@ export function Interview({ nav, role }) {
       <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Answer an interview" />
       <Screen bg="var(--surface-subtle)">
         <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.55 }}>
-          Share your Constructor story in a short written interview — answer the questions below and earn a <strong style={{ fontWeight: 700 }}>€{amount} gift card</strong>.
+          Share your Constructor story in a short written interview — answer the questions below and earn <strong style={{ fontWeight: 700 }}>{fmt(amount)} points</strong>.
         </div>
         <RewardCard amount={amount} when="on approval" label="Interview reward" />
 
@@ -412,9 +416,13 @@ export function Interview({ nav, role }) {
 
         <div style={{ flex: 1, minHeight: 4 }} />
         <Button variant="primary" size="lg" block disabled={!headshot} iconRight={<Icon name="send" size={18} />}
-          onClick={() => setSent(true)}>Submit interview</Button>
+          onClick={() => {
+            if (ME[role]?.who) submitActivity({ who: ME[role].who, act: 'interview', role, note: 'Alumni interview',
+              evidence: '20 answers + headshot · marketing review' });
+            setSent(true);
+          }}>Submit interview</Button>
         <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center' }}>
-          Sent to your Regional Manager for review · €{amount} on approval
+          Sent to marketing for review · +{fmt(amount)} points on approval
         </div>
       </Screen>
     </>

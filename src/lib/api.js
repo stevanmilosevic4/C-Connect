@@ -60,11 +60,12 @@ function toNotification(row) {
     color: isVideo ? 'var(--cu-mobility-blue)' : 'var(--cu-shiny-yellow)',
     title: isVideo ? 'Video submitted' : 'Reimbursement request',
     sub: isVideo
-      ? `${row.ambassador_name || 'An ambassador'} · Day in the life · approve €${row.amount ?? 25} reward`
+      ? `${row.ambassador_name || 'An ambassador'} · Day in the life · approve ${row.amount ?? 250} points`
       : `${row.ambassador_name || 'An ambassador'} · ${row.note || 'printing'} · receipt attached`,
     when: 'just now',
     kind: 'approval',
-    amount: row.amount ?? (isVideo ? 25 : 0),
+    amount: row.amount ?? (isVideo ? 250 : 0),
+    unit: isVideo ? 'pts' : 'eur',
     file_path: row.file_path || null,
   };
 }
@@ -96,4 +97,28 @@ export async function signedUrl(path, expiresIn = 600) {
   const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, expiresIn);
   if (error) return null;
   return data?.signedUrl || null;
+}
+
+// ---- Points ledger mirror ----------------------------------------------------
+// The points store (lib/points-store.js) is the app's source of truth in the
+// demo. When a backend is configured, every ledger entry / redemption is
+// upserted to Supabase so recruitment has a real, auditable record. Fire and
+// forget: the UI never waits on (or breaks because of) the network.
+export function mirrorLedger(entry) {
+  if (!isBackendConfigured) return;
+  const row = {
+    id: entry.id, person: entry.who, activity: entry.act, points: entry.pts, status: entry.status,
+    verify_by: entry.verifyBy || null, locked: !!entry.locked, note: entry.note || null,
+    evidence: entry.evidence || null, reviewer: entry.reviewer || null, reason: entry.reason || null,
+    escalated: !!entry.escalated,
+  };
+  supabase.from('points_ledger').upsert(row).then(({ error }) => {
+    if (error) console.warn('[points] ledger mirror failed:', error.message);
+  });
+}
+
+export function mirrorRedemption(r) {
+  if (!isBackendConfigured) return;
+  supabase.from('redemptions').upsert({ id: r.id, person: r.who, reward: r.reward, points: r.pts, status: r.status })
+    .then(({ error }) => { if (error) console.warn('[points] redemption mirror failed:', error.message); });
 }

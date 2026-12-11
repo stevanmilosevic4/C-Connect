@@ -1,4 +1,5 @@
 // C>Connect — mock data (ported from the design handoff data.js).
+import { pointsFor } from './points.js';
 
 export const schools = [
   // --- Germany ---
@@ -116,13 +117,13 @@ export const ambassadors = [
 export const tiers = [
   { key: 'catalyst', name: 'Catalyst', icon: 'sparkles', tag: 'You start the reaction',
     blurb: 'First quests, first sparks. You profile your schools and send your opening requests.',
-    reward: 'Welcome pack + digital badge', req: 'Profile + first completed quest' },
+    reward: 'Welcome pack + digital badge · merch store', req: 'From your first point' },
   { key: 'builder', name: 'Builder', icon: 'hammer', tag: 'You build consistently',
     blurb: 'A steady rhythm of quests and fairs. Schools start to recognise Constructor through you.',
-    reward: 'Named, branded hoodie', req: '10 quests or 3 fairs' },
+    reward: 'Named hoodie · gift cards unlock · peer reviewer', req: '1,000 lifetime points' },
   { key: 'constructor', name: 'Constructor', icon: 'atom', tag: 'You reliably produce results',
     blurb: 'Enrollments trace back to your schools — again and again. You have become what the theory describes, and what the university is named after.',
-    reward: 'Premium ambassador kit + reference letter', req: 'Enrollments traced to your schools' },
+    reward: 'Premium kit + reference letter · train ambassadors · level perks', req: '3,000 points + an enrolment traced to you (or 3 trainees activated)' },
 ];
 
 // per-school history log (most recent first)
@@ -157,16 +158,8 @@ export const giftHistory = [
   { school: 'Goethe Gymnasium', amount: 25, date: '06 Dec' },
 ];
 
-// --- Reward amounts (€). Alumni earn more per activity; long events (5h+)
-// can be adjusted up by the Regional Manager. ---------------------------------
-export const REWARDS = {
-  visit: { student: 25, alumni: 50 },
-  fair: { student: 50, alumni: 100 },
-  video: 25,      // "Day in the life" video (students)
-  interview: 25,  // alumni written interview
-  referral: 200,  // when a referred student enrols
-};
-
+// --- Rewards are POINTS, never cash (non-profit). The full rules — values,
+// verification, levels and the rewards store — live in src/points.js. ---------
 // The ambassador's Regional Manager contact. Assigned per region — placeholder
 // values here; edit when the real RM is assigned.
 export const regionalManager = {
@@ -176,10 +169,10 @@ export const regionalManager = {
   whatsapp: '+49 151 2345 6789',
 };
 
+// Points for an activity (alumni earn more for visits and fairs).
+const KIND_TO_ACTIVITY = { visit: 'visit', fair: 'fair', video: 'day_in_life', interview: 'interview', referral: 'lead_enrolled' };
 export function rewardFor(kind, role) {
-  const r = REWARDS[kind];
-  if (typeof r === 'number') return r;
-  return r[role === 'alumni' ? 'alumni' : 'student'];
+  return pointsFor(KIND_TO_ACTIVITY[kind] || kind, role);
 }
 
 // --- Printable brochures (attached PDFs in /public/brochures).
@@ -208,8 +201,10 @@ export const notifications = {
   student: [
     { id: 'n1', icon: 'checkCircle', color: 'var(--cu-healthy-green)', title: 'Visit approved',
       sub: 'Lincoln High School · email sent, you’re CC’d', when: '2h ago' },
-    { id: 'n2', icon: 'gift', color: 'var(--cu-healthy-green)', title: 'Reward credited',
-      sub: '€25 gift card · Leibniz Gymnasium quest', when: '1d ago' },
+    { id: 'n2', icon: 'zap', color: 'var(--cu-healthy-green)', title: '+250 points',
+      sub: 'Leibniz Gymnasium confirmed your visit', when: '1d ago' },
+    { id: 'n5', icon: 'trophy', color: 'var(--cu-shiny-yellow)', title: 'You’re #2 in Germany',
+      sub: 'Winter 2026/27 season · top 3 win prizes', when: '1d ago' },
     { id: 'n3', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'Video in review',
       sub: 'Day in the life — your Regional Manager will review it', when: '2d ago' },
     { id: 'n4', icon: 'star', color: 'var(--cu-mobility-blue)', title: 'New fair near you',
@@ -225,26 +220,33 @@ export const notifications = {
     { id: 'rn1', icon: 'inbox', color: 'var(--cu-mobility-blue)', title: 'New visit request',
       sub: 'Maria Sánchez · Lincoln High School', when: '2h ago', kind: 'info' },
     { id: 'rn2', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'Video submitted',
-      sub: 'Maria Sánchez · Day in the life · approve €25 reward', when: '5h ago',
-      kind: 'approval', amount: 25, what: 'video reward' },
+      sub: 'Maria Sánchez · Day in the life · approve 250 points', when: '5h ago',
+      kind: 'approval', amount: 250, unit: 'pts', what: 'video reward' },
     { id: 'rn3', icon: 'dollar', color: 'var(--cu-shiny-yellow)', title: 'Reimbursement request',
       sub: 'Jonas Krause · brochure printing · receipt attached', when: '1d ago',
-      kind: 'approval', amount: 18, what: 'reimbursement' },
+      kind: 'approval', amount: 18, unit: 'eur', what: 'reimbursement' },
     { id: 'rn4', icon: 'map', color: 'var(--cu-mobility-blue)', title: 'Country access request',
       sub: 'Anna Brandt · requests access to schools in France', when: '4h ago', kind: 'access' },
   ],
 };
 notifications.alumni = notifications.student;
+notifications.assistant = [
+  { id: 'a1', icon: 'shield', color: 'var(--cu-confident-blue)', title: '4 items to review',
+    sub: 'Visit photos, a fair bonus and 2 social posts', when: '1h ago' },
+  { id: 'a2', icon: 'zap', color: 'var(--cu-healthy-green)', title: '17 auto-verified this week',
+    sub: 'Fair check-ins, school confirmations, lead opt-ins', when: '1d ago' },
+];
 
 export const me = {
-  student: { name: 'Maria Sánchez', role: 'Student Ambassador', field: 'Robotics & Intelligent Systems',
+  student: { who: 'maria', region: 'Germany', name: 'Maria Sánchez', role: 'Student Ambassador', field: 'Robotics & Intelligent Systems',
     year: '2026', level: 'builder', visits: 7, fairs: 2, earned: 175, toNext: 3, progress: 7, progressMax: 10,
     countries: ['Germany'], video: { status: 'none', verifiedOn: null } },
-  alumni: { name: 'Jonas Krause', role: 'Alumni Ambassador', field: 'Computer Science',
+  alumni: { who: 'jonas', region: 'Germany', name: 'Jonas Krause', role: 'Alumni Ambassador', field: 'Computer Science',
     year: '2019', level: 'constructor', visits: 14, fairs: 5, earned: 350, toNext: 0, progress: 10, progressMax: 10,
     countries: ['Germany', 'Austria'], video: { status: 'verified', verifiedOn: '2026-02-10' } },
   parent: { name: 'Thomas Becker', role: 'Parent Ambassador', child: 'Lena, applying 2026',
     schoolsAdded: 4, visits: 3, referrals: 2, countries: ['Germany'], video: { status: 'none', verifiedOn: null } },
+  assistant: { who: 'sofia', name: 'Sofia Petrova', role: 'Student Assistant', region: 'Germany' },
   rm: { name: 'Lena Vogt', role: 'Regional Manager', region: 'Germany', pending: 3,
     ambassadors: 24, schools: 48, fairs: 3 },
 };

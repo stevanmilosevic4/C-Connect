@@ -142,14 +142,14 @@ export function Notifications({ role, nav }) {
                   <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700,
                     color: handled[n.id] === 'approved' ? 'var(--cu-healthy-green)' : 'var(--cu-diversity-red)' }}>
                     {handled[n.id] === 'approved'
-                      ? (n.kind === 'access' ? 'Access granted' : `Approved · €${n.amount} released`)
+                      ? (n.kind === 'access' ? 'Access granted' : n.unit === 'eur' ? `Approved · €${n.amount} reimbursed` : `Approved · ${n.amount} points released`)
                       : 'Declined'}
                   </div>
                 ) : (
                   <div style={{ display: 'flex', gap: 8, marginTop: 9 }}>
                     <Button variant="danger-outline" size="sm" onClick={() => review(n, 'declined')}>Decline</Button>
                     <Button variant="primary" size="sm" iconRight={<Icon name="check" size={15} />}
-                      onClick={() => review(n, 'approved')}>{n.kind === 'access' ? 'Grant access' : `Approve €${n.amount}`}</Button>
+                      onClick={() => review(n, 'approved')}>{n.kind === 'access' ? 'Grant access' : n.unit === 'eur' ? `Approve €${n.amount}` : `Approve ${n.amount} pts`}</Button>
                   </div>
                 )
               )}
