@@ -38,7 +38,7 @@ export const VERIFY = {
 // proof: what the ambassador provides in the generic form.
 export const ACTIVITY_GROUPS = [
   { key: 'start', label: 'Get started' },
-  { key: 'visits', label: 'Visits & events' },
+  { key: 'visits', label: 'Visits & fairs' },
   { key: 'leads', label: 'Schools & leads' },
   { key: 'content', label: 'Content' },
   { key: 'mentor', label: 'Train & mentor (Constructor level)' },
@@ -53,16 +53,16 @@ export const ACTIVITIES = [
     cap: 'Once', proof: null, desc: 'Short online module + 10-question quiz (pass mark 8/10).' },
 
   // --- Visits & events ---
-  { key: 'visit', group: 'visits', label: 'Complete a school visit', pts: 250, ptsAlumni: 500, verify: 'school',
-    cap: 'Max 3 per week', screen: 'map', proof: 'photos',
+  { key: 'visit', group: 'visits', label: 'Complete a school visit', pts: 500, verify: 'school',
+    cap: 'Per visit', screen: 'map', proof: 'photos',
     desc: 'Request via the map, present, upload 2+ photos and a 3-line report.' },
-  { key: 'long_event', group: 'visits', label: 'Long-event bonus (5h+)', pts: 125, verify: 'supervisor',
-    cap: 'Per visit or fair', proof: 'note', desc: '+50% for a visit or fair that runs 5 hours or more.' },
-  { key: 'fair', group: 'visits', label: 'Staff a fair or expo', pts: 500, ptsAlumni: 1000, verify: 'auto',
+  { key: 'fair', group: 'visits', label: 'Staff a fair or expo', pts: 500, verify: 'auto',
     cap: 'Per fair', screen: 'fairs', proof: 'code',
-    desc: 'Sign up in Fairs, then enter the check-in code shown at the stand.' },
+    desc: 'Sign up in Fairs, then enter the check-in code shown at the stand. Same points as a school visit.' },
+  { key: 'long_event', group: 'visits', label: 'Long fair bonus (5h+)', pts: 500, verify: 'supervisor',
+    cap: 'Per fair', proof: 'note', desc: 'A fair of 5 hours or more earns double: +500 on top of the fair points.' },
   { key: 'info_session', group: 'visits', label: 'Host an info session or webinar', pts: 300, verify: 'auto',
-    cap: 'Max 2 per month', proof: 'link',
+    cap: 'Per session', proof: 'link',
     desc: 'At your old school or online. Attendees register via your personal link — 5+ attendees counts.' },
   { key: 'bring_prospect', group: 'visits', label: 'Bring a prospect to an open day', pts: 150, verify: 'auto',
     cap: 'Per prospect', proof: 'note', desc: 'They check in at the event with your referral code.' },
@@ -71,15 +71,15 @@ export const ACTIVITIES = [
 
   // --- Schools & leads (anti-fraud: points are LOCKED until an outcome) ---
   { key: 'add_school', group: 'leads', label: 'Add a new school + contact emails', pts: 20, verify: 'auto',
-    locked: true, cap: 'Max 10 per week', proof: 'school',
+    locked: true, cap: 'Per school', proof: 'school',
     unlock: 'Unlocks when the school replies or a visit happens.',
     desc: 'Checked against Salesforce for duplicates; emails must match the school’s domain and not bounce.' },
   { key: 'add_contact', group: 'leads', label: 'Add a counselor / principal contact', pts: 10, verify: 'auto',
-    locked: true, cap: 'Max 10 per week', proof: 'school',
+    locked: true, cap: 'Per contact', proof: 'school',
     unlock: 'Unlocks when the contact replies or a visit happens.',
     desc: 'For a school already in the app. The address must not bounce.' },
   { key: 'lead', group: 'leads', label: 'Refer a prospective student', pts: 10, verify: 'auto',
-    locked: true, cap: 'Max 20 per week', screen: 'refer-student', proof: null,
+    locked: true, cap: 'Per student', screen: 'refer-student', proof: null,
     unlock: 'Unlocks when they confirm their interest.',
     desc: 'They get a link to confirm interest (double opt-in — also our GDPR consent).' },
   { key: 'lead_applied', group: 'leads', label: 'Your referral applies', pts: 100, verify: 'auto',
@@ -87,20 +87,20 @@ export const ACTIVITIES = [
   { key: 'lead_enrolled', group: 'leads', label: 'Your referral enrols', pts: 2000, verify: 'auto',
     cap: 'Per student', proof: null, desc: 'The biggest reward in the app — enough for a €200 gift card.' },
   { key: 'signup_lead', group: 'leads', label: 'Sign-up sheet lead (confirmed)', pts: 5, verify: 'auto',
-    cap: 'Max 50 per visit', screen: 'signup-sheet', proof: null,
+    cap: 'Per lead', screen: 'signup-sheet', proof: null,
     desc: 'Each student on your sheet who confirms interest by link.' },
 
   // --- Content (marketing reviews it anyway) ---
   { key: 'day_in_life', group: 'content', label: 'Day-in-the-life video', pts: 250, verify: 'marketing',
-    cap: 'Once a year', screen: 'make-video', proof: 'file', roles: ['student'], desc: '60–90 seconds, real and natural.' },
+    cap: 'Once a year', screen: 'make-video', proof: 'file', guide: 'video', roles: ['student'], desc: '60–90 seconds, real and natural.' },
   { key: 'interview', group: 'content', label: 'Alumni interview', pts: 250, verify: 'marketing',
     cap: 'Once', screen: 'interview', proof: 'file', roles: ['alumni'], desc: '20 written questions + headshot.' },
   { key: 'reel', group: 'content', label: 'Short reel / TikTok', pts: 100, verify: 'marketing',
-    cap: 'Max 4 per month', proof: 'file', desc: 'Vertical, 15–45 seconds, usable on our channels.' },
+    cap: 'Per reel', proof: 'file', guide: 'video', desc: 'Vertical, 15–45 seconds, usable on our channels.' },
   { key: 'photo_set', group: 'content', label: 'Photo set (5+ usable photos)', pts: 50, verify: 'marketing',
-    cap: 'Max 4 per month', proof: 'file', desc: 'Campus life, events or a visit — consent from people shown.' },
+    cap: 'Per set', proof: 'file', guide: 'photo', desc: 'Campus life, events or a visit — consent from people shown.' },
   { key: 'social_post', group: 'content', label: 'Public post tagging Constructor', pts: 30, verify: 'supervisor',
-    cap: 'Max 8 per month', proof: 'link', desc: 'Paste the link. Must tag Constructor University Bremen.' },
+    cap: 'Per post', proof: 'link', desc: 'Paste the link. Must tag Constructor University Bremen.' },
   { key: 'translation', group: 'content', label: 'Translate a page or brochure', pts: 100, verify: 'marketing',
     cap: 'Per piece', proof: 'file', desc: 'Into your native language, on request from marketing.' },
   { key: 'creator', group: 'content', label: 'Connect us with a creator', pts: 200, ptsMax: 1000, verify: 'marketing',
@@ -108,13 +108,13 @@ export const ACTIVITIES = [
 
   // --- Train & mentor (Constructor level unlocks this) ---
   { key: 'train_session', group: 'mentor', label: 'Run a training for new ambassadors', pts: 150, verify: 'auto',
-    cap: 'Max 2 per month', screen: 'train', proof: 'code', minLevel: 'constructor',
+    cap: 'Per session', screen: 'train', proof: 'code', minLevel: 'constructor',
     desc: '3+ attendees check in with your session code.' },
   { key: 'trainee_active', group: 'mentor', label: 'Your trainee completes a first activity', pts: 100, verify: 'auto',
     cap: 'Per trainee, within 30 days', screen: 'train', proof: null, minLevel: 'constructor',
     desc: 'Rewards real outcomes, not attendance.' },
   { key: 'peer_review', group: 'mentor', label: 'Review a peer submission', pts: 5, verify: 'auto',
-    cap: 'Max 300 per month', screen: 'review-queue', proof: null, minLevel: 'builder',
+    cap: 'Per review', screen: 'review-queue', proof: null, minLevel: 'builder',
     desc: 'Builder+ peer reviewers only. Never your own or your trainees’ work.' },
 
   // --- Bonuses ---
@@ -138,9 +138,9 @@ export function pointsFor(key, role) {
 export const LEVELS = [
   { key: 'catalyst', name: 'Catalyst', min: 0,
     unlocks: ['Merch in the Rewards store', 'Welcome pack + digital badge'] },
-  { key: 'builder', name: 'Builder', min: 1000,
+  { key: 'builder', name: 'Builder', min: 2000,
     unlocks: ['Gift cards in the Rewards store', 'Named, branded hoodie (free)', 'Become a peer reviewer (+5 per review)'] },
-  { key: 'constructor', name: 'Constructor', min: 3000, outcome: true,
+  { key: 'constructor', name: 'Constructor', min: 5000, outcome: true,
     outcomeLabel: '1 enrolment traced to you, or 3 trainees activated',
     unlocks: ['Train new ambassadors and earn', 'Premium kit + reference letter (free)', 'Priority for RM trips', 'Level perks (subject to university approval)'] },
 ];
@@ -148,8 +148,8 @@ export const LEVELS = [
 export const levelIdx = (key) => LEVELS.findIndex((l) => l.key === key);
 
 export function levelFor(lifetime, hasOutcome) {
-  if (lifetime >= 3000 && hasOutcome) return 'constructor';
-  if (lifetime >= 1000) return 'builder';
+  if (lifetime >= 5000 && hasOutcome) return 'constructor';
+  if (lifetime >= 2000) return 'builder';
   return 'catalyst';
 }
 
@@ -200,7 +200,6 @@ export const REWARD_CATALOG = [
   { id: 'scholarship', group: 'perk', name: 'Scholarship consideration', pts: 0, icon: 'award', minLevel: 'constructor', review: true },
 ];
 
-export const GIFT_CARD_MONTHLY_CAP = 1000; // points per person per month (= €100 of cards)
 
 // ---- Season leaderboard ----------------------------------------------------
 export const SEASON = { name: 'Winter 2026/27', ends: '28 Feb 2027',
@@ -211,12 +210,34 @@ export const RULES = [
   'Points have no cash value and can’t be exchanged for money.',
   'School and lead points stay locked until a real outcome (reply, visit, confirmed interest).',
   'Duplicates are checked against Salesforce — only the first person to add a school earns.',
-  'Weekly caps on schools, contacts and leads stop list-farming.',
-  'Trusted ambassadors (5+ approved, 0 declined): items ≤ 100 points auto-approve, 10% random audit.',
+  'No caps — ambassadors can do as many activities as they like. Every one still has to be verified before it pays.',
+  'Optional trusted fast-track (off by default): items ≤ 100 points from trusted ambassadors auto-approve, 10% audit.',
   'Reviewers never check their own, their trainees’ or the same school’s submissions.',
   'Anything over 500 points that isn’t auto-verified is escalated to the Regional Manager.',
   'Fake submissions: all pending points void, points clawed back, access removed.',
-  'Gift cards: Builder level+, max €100 per person per month, fulfilled in one monthly batch.',
+  'Gift cards: Builder level+, no monthly limit, fulfilled in one monthly batch.',
+  'Points are for student and alumni ambassadors only.',
 ];
+
+// ---- Marketing content guidelines -----------------------------------------
+// DRAFT — marketing to finalise. Shown on every video / photo submission.
+export const GUIDELINES_STATUS = 'Draft — marketing team to finalise';
+export const CONTENT_GUIDELINES = {
+  video: [
+    'Real and natural: lectures, labs, campus, friends. No heavy filters.',
+    'Say the full name: “Constructor University Bremen”, never “CU”.',
+    'Highest quality your phone allows. Good light, clear sound, steady shot.',
+    'Only music you have the rights to — or no music.',
+    'Everyone filmed has agreed to appear.',
+    'Reels: vertical 9:16, 15–45 s. Day in the life: 60–90 s.',
+  ],
+  photo: [
+    'At least 5 sharp, well-lit photos. No screenshots, no collages.',
+    'Show real moments: people, campus, events. Avoid empty rooms.',
+    'No heavy filters or edits — marketing edits for brand.',
+    'Everyone recognisable has agreed to be photographed.',
+    'Original files, not compressed (no WhatsApp forwarding).',
+  ],
+};
 
 export const fmt = (n) => n.toLocaleString('en-GB');

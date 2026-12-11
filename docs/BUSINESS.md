@@ -45,7 +45,7 @@
 <a id="3-economy"></a>
 ## 3. Points & rewards economy
 - **[Decided]** Every **approved** activity = **points**. Points drive tier/level progression.
-- **[Decided 2026-12-11]** **No cash** — non-profit status. Everything is **points**. Points buy (a) **gift cards** (Builder+, max €100/month), (b) **merch**, (c) **experiences**, (d) **level perks** (housing, scholarship — university approval). Budget anchor: 10 pts ≈ €1.
+- **[Decided 2026-12-11]** **No cash** — non-profit status. Everything is **points**. Points buy (a) **gift cards** (Builder+, no monthly limit), (b) **merch**, (c) **experiences**, (d) **level perks** (housing, scholarship — university approval). Budget anchor: 10 pts ≈ €1.
 - **[Decided]** Lifetime points drive the level; balance is spendable; school/lead points are **locked** until an outcome.
 - **[Decided — anti-fraud]** **Amazon gift cards NOT for adding school lists.** If adding a list pays cash/gift cards, people submit **fake lists** to farm rewards. Lists/leads must be **verified** before any monetary reward; adding a list earns **points only**, pending approval.
 - **[Decided]** If a student **enrolls later from a lead** a person gave us: we **can't pay cash**, but we **can give something** (non-cash reward — points, merch, perk).
@@ -79,7 +79,11 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **Local-language** translation / content.
 - Bring a **prospective student** to a Constructor event.
 
-> **[Decided] Points (v1):** profile 20 · training 50 · visit 250 (alumni 500) · fair 500 (alumni 1,000) · info session 300 · add school 20🔒 · lead 10🔒 → applies +100 → enrols +2,000 · day-in-life 250 · interview 250 · reel 100 · photo set 50 · social post 30 · creator 200–1,000 · train session 150 · activated trainee 100 · peer review 5. Full table: [POINTS.md](POINTS.md).
+> **[Decided] Points (v2):** profile 20 · training 50 · **visit 500 = fair 500** (≈ €50) · **fair 5h+ = 1,000** (≈ €100) · same for students & alumni · info session 300 · add school 20🔒 · lead 10🔒 → applies +100 → enrols +2,000 · day-in-life 250 · interview 250 · reel 100 · photo set 50 · social post 30 · creator 200–1,000 · train session 150 · activated trainee 100 · peer review 5. Full table: [POINTS.md](POINTS.md).
+- **[Decided]** **Levels:** Builder **2,000**, Constructor **5,000** + an outcome.
+- **[Decided]** **No caps** on activities or gift cards — unlimited, but **everything is verified before it pays**.
+- **[Decided]** **Marketing writes guidelines for videos and photos** (draft in app, marketing to finalise).
+- **[Decided]** Points are for **students and alumni only** — not parents.
 - **[Decided]** **Constructor-level ambassadors train new ambassadors** and earn (+150 per session, +100 per trainee who completes a first activity).
 
 <a id="5-email"></a>
@@ -158,3 +162,4 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - [ ] **Salesforce / SharePoint / email-provider** specifics (which orgs, auth, send-as).
 - [x] Move the app from a **tier-by-counts** model to a **points** model.
 - [ ] Tune point values after the first season (Winter 2026/27).
+- [ ] **Marketing** to finalise video & photo guidelines.

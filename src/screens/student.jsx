@@ -608,7 +608,7 @@ export function LogVisit({ nav, params, role, me }) {
           </div>
         </Card>
         <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
-          We email {s.contact !== '—' ? s.contact : 'the school'} a one-click “Did this visit happen?”. No reply in 7 days → a supervisor checks your photos. 5h+ visits: claim the long-event bonus in Earn.
+          We email {s.contact !== '—' ? s.contact : 'the school'} a one-click “Did this visit happen?”. No reply in 7 days → a supervisor checks your photos.
         </div>
         <Button variant="primary" size="lg" block disabled={!photos.length}
           onClick={() => {
@@ -638,7 +638,7 @@ export function Fairs({ role, nav, me }) {
             <div style={{ fontWeight: 900, fontSize: 20, color: '#066b54', lineHeight: 1.1 }}>+{fmt(reward)} pts</div>
           </div>
           <div style={{ fontSize: 11.5, color: '#066b54', marginLeft: 'auto', maxWidth: 140, lineHeight: 1.4, textAlign: 'right' }}>
-            Check in with the stand code — credited instantly. 5h+ events earn a bonus.
+            Check in with the stand code. Fair of 5h+? Claim +500 more in Earn.
           </div>
         </Card>
         {fairs.map((f) => {

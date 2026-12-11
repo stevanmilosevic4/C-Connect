@@ -130,7 +130,7 @@ export function MakeVideo({ nav, role }) {
         </div>
         <RewardCard amount={amount} when="on approval" label="Video reward" />
 
-        <SectionLabel>Filming guidelines</SectionLabel>
+        <SectionLabel>Filming guidelines · draft, marketing to finalise</SectionLabel>
         <Card style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {bullet(<>Keep it <strong style={{ fontWeight: 700 }}>real and natural</strong> — true-to-life scenes: lectures, the lab, campus, friends. Let the cool blue tones come through; no heavy filters, no neon.</>)}
           {bullet(<>Represent the university with care — clean and confident, never salesy. Only use music you have the rights to.</>)}

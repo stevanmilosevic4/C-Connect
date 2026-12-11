@@ -10,7 +10,7 @@ import { Icon } from '../icons.jsx';
 import { AppBar, RoundBtn, Screen, SectionLabel, ListRow, TierLadder, TerminalProgress } from '../shell.jsx';
 import {
   ACTIVITIES, ACTIVITY_GROUPS, VERIFY, LEVELS, REWARD_CATALOG, REWARD_GROUPS, SEASON, RULES,
-  activity, pointsFor, meetsLevel, fmt, POINT_VALUE_EUR,
+  activity, pointsFor, meetsLevel, fmt, POINT_VALUE_EUR, CONTENT_GUIDELINES, GUIDELINES_STATUS,
 } from '../points.js';
 import {
   usePoints, summary, historyOf, leaderboard, queueFor, submitActivity, reviewEntry, escalateEntry,
@@ -266,6 +266,22 @@ export function EarnCatalog({ me, role, nav }) {
   );
 }
 
+// Marketing guidelines for videos / photos (draft until marketing finalises).
+export function ContentGuidelines({ kind }) {
+  const list = CONTENT_GUIDELINES[kind];
+  if (!list) return null;
+  return (
+    <Card style={{ display: 'flex', flexDirection: 'column', gap: 7, borderLeft: '3px solid var(--cu-mobility-blue)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <span style={{ fontWeight: 900, fontSize: 14, color: 'var(--cu-navy)' }}>{kind === 'video' ? 'Video' : 'Photo'} guidelines</span>
+        <span style={{ fontSize: 10.5, fontWeight: 700, color: '#8a5a00', background: 'var(--status-warning-bg)', padding: '2px 7px', borderRadius: 999 }}>{GUIDELINES_STATUS}</span>
+      </div>
+      {list.map((g) => <div key={g} style={{ fontSize: 12.5, color: 'var(--text-body)', lineHeight: 1.45 }}>• {g}</div>)}
+      <div style={{ fontSize: 11.5, color: 'var(--text-subtle)' }}>Content that doesn’t follow these is declined — no points.</div>
+    </Card>
+  );
+}
+
 // ============ GENERIC SUBMIT ============
 export function SubmitActivity({ me, role, nav, params }) {
   const a = activity(params.act);
@@ -326,6 +342,7 @@ export function SubmitActivity({ me, role, nav, params }) {
           </div>
         </Card>
         <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.5 }}>{a.desc}</div>
+        {a.guide && <ContentGuidelines kind={a.guide} />}
 
         {a.proof === 'link' && (
           <div><label style={lbl}>Link</label>
@@ -402,7 +419,7 @@ export function RewardsStore({ me, nav }) {
           <React.Fragment key={g.key}>
             <SectionLabel>{g.label}</SectionLabel>
             {g.key === 'giftcard' && (
-              <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: -4 }}>From Builder level · max €100 per month.</div>
+              <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: -4 }}>From Builder level.</div>
             )}
             {g.key === 'perk' && (
               <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: -4 }}>For Constructors who are current students. Subject to university approval.</div>
@@ -663,7 +680,7 @@ export function ReviewQueue({ me, nav, root = false, peer = false }) {
         <Card style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderLeft: '3px solid var(--cu-healthy-green)' }}>
           <Icon name="zap" size={18} color="var(--cu-healthy-green)" />
           <div style={{ fontSize: 12.5, color: 'var(--text-body)', lineHeight: 1.45 }}>
-            Most activity is verified automatically (check-in codes, school confirmations, lead opt-ins). You only see what the system can’t confirm.
+            No limits on how much ambassadors do — but nothing pays until it’s verified. Codes, school confirmations and lead opt-ins verify themselves; you see the rest.
             {peer && ' You earn +5 per review. You never see your own or your trainees’ work.'}
           </div>
         </Card>
@@ -832,7 +849,6 @@ export function PointsAdmin({ nav }) {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <Pts n={a.pts} size={13} />
-                    {a.ptsAlumni && <div style={{ fontSize: 10.5, color: 'var(--text-subtle)' }}>alumni {fmt(a.ptsAlumni)}</div>}
                   </div>
                 </div>
               ))}
@@ -854,7 +870,7 @@ export function PointsAdmin({ nav }) {
         {tab === 'auto' && (
           <>
             <Card style={{ padding: 0 }}>
-              <SwitchRow label="Trusted fast-track" sub="Trusted ambassadors: items ≤ 100 pts auto-approve, 10% audit"
+              <SwitchRow label="Trusted fast-track" sub="Off = everything is approved by a person. On: items ≤ 100 pts from trusted ambassadors auto-approve, 10% audit"
                 on={s.settings.trustedAutoApprove} set={(v) => setSetting('trustedAutoApprove', v)} />
               <div style={{ borderTop: '1px solid var(--border-subtle)' }} />
               <SwitchRow label="School confirmation emails" sub="Schools confirm visits in one click"

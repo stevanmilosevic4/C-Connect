@@ -120,10 +120,10 @@ export const tiers = [
     reward: 'Welcome pack + digital badge · merch store', req: 'From your first point' },
   { key: 'builder', name: 'Builder', icon: 'hammer', tag: 'You build consistently',
     blurb: 'A steady rhythm of quests and fairs. Schools start to recognise Constructor through you.',
-    reward: 'Named hoodie · gift cards unlock · peer reviewer', req: '1,000 lifetime points' },
+    reward: 'Named hoodie · gift cards unlock · peer reviewer', req: '2,000 lifetime points' },
   { key: 'constructor', name: 'Constructor', icon: 'atom', tag: 'You reliably produce results',
     blurb: 'Enrollments trace back to your schools — again and again. You have become what the theory describes, and what the university is named after.',
-    reward: 'Premium kit + reference letter · train ambassadors · level perks', req: '3,000 points + an enrolment traced to you (or 3 trainees activated)' },
+    reward: 'Premium kit + reference letter · train ambassadors · level perks', req: '5,000 points + an enrolment traced to you (or 3 trainees activated)' },
 ];
 
 // per-school history log (most recent first)
@@ -169,7 +169,7 @@ export const regionalManager = {
   whatsapp: '+49 151 2345 6789',
 };
 
-// Points for an activity (alumni earn more for visits and fairs).
+// Points for an activity (same for students and alumni).
 const KIND_TO_ACTIVITY = { visit: 'visit', fair: 'fair', video: 'day_in_life', interview: 'interview', referral: 'lead_enrolled' };
 export function rewardFor(kind, role) {
   return pointsFor(KIND_TO_ACTIVITY[kind] || kind, role);
@@ -201,7 +201,7 @@ export const notifications = {
   student: [
     { id: 'n1', icon: 'checkCircle', color: 'var(--cu-healthy-green)', title: 'Visit approved',
       sub: 'Lincoln High School · email sent, you’re CC’d', when: '2h ago' },
-    { id: 'n2', icon: 'zap', color: 'var(--cu-healthy-green)', title: '+250 points',
+    { id: 'n2', icon: 'zap', color: 'var(--cu-healthy-green)', title: '+500 points',
       sub: 'Leibniz Gymnasium confirmed your visit', when: '1d ago' },
     { id: 'n5', icon: 'trophy', color: 'var(--cu-shiny-yellow)', title: 'You’re #2 in Germany',
       sub: 'Winter 2026/27 season · top 3 win prizes', when: '1d ago' },

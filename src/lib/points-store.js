@@ -5,10 +5,10 @@
 // Supabase backend is configured, every change is mirrored there too (see
 // api.js → points functions); the app never waits on it.
 import React from 'react';
-import { activity, pointsFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel, GIFT_CARD_MONTHLY_CAP } from '../points.js';
+import { activity, pointsFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel } from '../points.js';
 import { mirrorLedger, mirrorRedemption } from './api.js';
 
-const KEY = 'cconnect.points.v1';
+const KEY = 'cconnect.points.v2';
 const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 const uid = () => (crypto?.randomUUID?.() || 'e' + Date.now() + Math.random().toString(16).slice(2));
 
@@ -39,10 +39,10 @@ function seed() {
     // Maria — Builder, 1,850 lifetime
     e('maria', 'profile', 20, 'approved', '02 Sep'),
     e('maria', 'training', 50, 'approved', '03 Sep'),
-    e('maria', 'visit', 250, 'approved', '06 Oct', { note: 'Leibniz Gymnasium' }),
-    e('maria', 'visit', 250, 'approved', '24 Oct', { note: 'Goethe Gymnasium' }),
+    e('maria', 'visit', 500, 'approved', '06 Oct', { note: 'Leibniz Gymnasium' }),
+    e('maria', 'visit', 500, 'approved', '24 Oct', { note: 'Goethe Gymnasium' }),
     e('maria', 'fair', 500, 'approved', '08 Nov', { note: 'Bremen Study Fair' }),
-    e('maria', 'visit', 250, 'approved', '20 Nov', { note: 'Leibniz Gymnasium' }),
+    e('maria', 'visit', 500, 'approved', '20 Nov', { note: 'Leibniz Gymnasium' }),
     e('maria', 'add_school', 20, 'approved', '22 Nov', { note: 'Humboldt Schule', unlocked: false }),
     e('maria', 'lead', 10, 'approved', '23 Nov', { note: 'Lea K. — confirmed interest', unlocked: true }),
     e('maria', 'lead_applied', 100, 'approved', '28 Nov', { note: 'Lea K. applied' }),
@@ -55,13 +55,15 @@ function seed() {
     e('maria', 'photo_set', 50, 'approved', '06 Dec', { note: 'Open day' }),
     e('maria', 'info_session', 300, 'declined', '07 Dec', { note: 'Only 2 attendees registered', reason: 'Needs 5+ registered attendees.' }),
     e('maria', 'social_post', 30, 'pending', '09 Dec', { note: 'instagram.com/p/Cx…', verifyBy: 'supervisor', evidence: 'Instagram post · tags @constructor.university' }),
-    e('maria', 'visit', 250, 'pending', '10 Dec', { note: 'Lincoln High School', verifyBy: 'school', evidence: 'Awaiting the school’s one-click confirmation (sent 10 Dec)' }),
+    e('maria', 'visit', 500, 'pending', '10 Dec', { note: 'Lincoln High School', verifyBy: 'school', evidence: 'Awaiting the school’s one-click confirmation (sent 10 Dec)' }),
 
     // Jonas — Constructor, has an enrolment
     e('jonas', 'profile', 20, 'approved', '12 Jan'),
     e('jonas', 'visit', 500, 'approved', '03 Feb', { note: 'Goethe Gymnasium' }),
     e('jonas', 'visit', 500, 'approved', '18 Mar', { note: 'Leibniz Gymnasium' }),
-    e('jonas', 'fair', 1000, 'approved', '04 Apr', { note: 'Berlin Education Expo' }),
+    e('jonas', 'fair', 500, 'approved', '04 Apr', { note: 'Berlin Education Expo' }),
+    e('jonas', 'long_event', 500, 'approved', '05 Apr', { note: 'Berlin Education Expo — 2 full days' }),
+    e('jonas', 'visit', 500, 'approved', '12 Oct', { note: 'Frankfurt International School' }),
     e('jonas', 'interview', 250, 'approved', '10 Feb'),
     e('jonas', 'lead', 10, 'approved', '14 Jan', { note: 'Tim R.', unlocked: true }),
     e('jonas', 'lead_applied', 100, 'approved', '02 Mar', { note: 'Tim R. applied' }),
@@ -72,23 +74,23 @@ function seed() {
     // Others (season leaderboard + queues)
     e('anna', 'profile', 20, 'approved', '10 Nov'),
     e('anna', 'training', 50, 'approved', '20 Nov'),
-    e('anna', 'visit', 250, 'approved', '02 Dec', { note: 'Leibniz Gymnasium' }),
-    e('anna', 'visit', 250, 'pending', '01 Dec', { note: 'Gymnasium West', verifyBy: 'supervisor',
+    e('anna', 'visit', 500, 'approved', '02 Dec', { note: 'Leibniz Gymnasium' }),
+    e('anna', 'visit', 500, 'pending', '01 Dec', { note: 'Gymnasium West', verifyBy: 'supervisor',
       evidence: 'School did not reply in 7 days · 3 photos + report attached', flag: 'School silent' }),
     e('anna', 'add_school', 20, 'approved', '05 Dec', { note: 'Kraków Gymnasium' }),
     e('lukas', 'profile', 20, 'approved', '15 Oct'),
-    e('lukas', 'visit', 250, 'approved', '12 Nov', { note: 'Mozart Gymnasium' }),
+    e('lukas', 'visit', 500, 'approved', '12 Nov', { note: 'Mozart Gymnasium' }),
     e('lukas', 'fair', 500, 'approved', '22 Nov', { note: 'Vienna BeSt' }),
     e('lukas', 'info_session', 300, 'pending', '08 Dec', { note: 'Webinar for Graz Realgymnasium', verifyBy: 'rm', escalated: true,
       evidence: 'Supervisor escalated: 4 registered, 7 claimed — please confirm', flag: 'Escalated' }),
     e('sanne', 'profile', 20, 'approved', '02 Sep'),
     e('sanne', 'visit', 500, 'approved', '14 Oct', { note: 'Amstel Lyceum' }),
-    e('sanne', 'fair', 1000, 'approved', '18 Nov', { note: 'Amsterdam Uni Fair' }),
-    e('sanne', 'long_event', 125, 'pending', '18 Nov', { note: 'Amsterdam Uni Fair — 7 hours', verifyBy: 'supervisor',
+    e('sanne', 'fair', 500, 'approved', '18 Nov', { note: 'Amsterdam Uni Fair' }),
+    e('sanne', 'long_event', 500, 'pending', '18 Nov', { note: 'Amsterdam Uni Fair — 7 hours', verifyBy: 'supervisor',
       evidence: 'Fair schedule 09:00–16:00 · check-in at 08:52' }),
     e('emre', 'profile', 20, 'approved', '01 Oct'),
-    e('emre', 'visit', 250, 'approved', '06 Nov', { note: 'Frankfurt International School' }),
-    e('emre', 'visit', 250, 'approved', '27 Nov', { note: 'Frankfurt International School' }),
+    e('emre', 'visit', 500, 'approved', '06 Nov', { note: 'Frankfurt International School' }),
+    e('emre', 'visit', 500, 'approved', '27 Nov', { note: 'Frankfurt International School' }),
     e('emre', 'reel', 100, 'approved', '30 Nov'),
     e('emre', 'social_post', 30, 'pending', '10 Dec', { note: 'tiktok.com/@emre…', verifyBy: 'supervisor',
       evidence: 'TikTok · 6.2k views · tags Constructor University Bremen' }),
@@ -103,7 +105,7 @@ function seed() {
     { id: uid(), who: 'sanne', reward: 'gc25', pts: 250, status: 'requested', date: '09 Dec' },
     { id: uid(), who: 'emre', reward: 'hoodie', pts: 400, status: 'requested', date: '10 Dec' },
   ];
-  return { ledger, redemptions, settings: { trustedAutoApprove: true, schoolConfirm: true, peerReview: true } };
+  return { ledger, redemptions, settings: { trustedAutoApprove: false, schoolConfirm: true, peerReview: true } };
 }
 
 // ---- Store plumbing ---------------------------------------------------------
@@ -206,12 +208,6 @@ export function canRedeem(s, who, rewardId) {
   if (r.review) return { ok: false, why: 'Subject to university approval — coming soon' };
   if (!meetsLevel(sm.level, r.minLevel)) return { ok: false, why: `Unlocks at ${r.minLevel[0].toUpperCase() + r.minLevel.slice(1)}` };
   if (r.freeAt && meetsLevel(sm.level, r.freeAt)) return { ok: true, free: true };
-  if (r.group === 'giftcard') {
-    const month = s.redemptions.filter((x) => x.who === who && x.status !== 'cancelled'
-      && REWARD_CATALOG.find((c) => c.id === x.reward)?.group === 'giftcard' && x.date.endsWith(today().slice(3)))
-      .reduce((a, x) => a + x.pts, 0);
-    if (month + r.pts > GIFT_CARD_MONTHLY_CAP) return { ok: false, why: 'Monthly gift-card limit reached (€100)' };
-  }
   if (sm.balance < r.pts) return { ok: false, why: `${r.pts - sm.balance} more points needed` };
   return { ok: true };
 }
