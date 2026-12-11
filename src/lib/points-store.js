@@ -8,7 +8,7 @@ import React from 'react';
 import { activity, pointsFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel } from '../points.js';
 import { mirrorLedger, mirrorRedemption } from './api.js';
 
-const KEY = 'cconnect.points.v2';
+const KEY = 'cconnect.points.v3';
 const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 const uid = () => (crypto?.randomUUID?.() || 'e' + Date.now() + Math.random().toString(16).slice(2));
 
@@ -59,11 +59,11 @@ function seed() {
 
     // Jonas — Constructor, has an enrolment
     e('jonas', 'profile', 20, 'approved', '12 Jan'),
-    e('jonas', 'visit', 500, 'approved', '03 Feb', { note: 'Goethe Gymnasium' }),
-    e('jonas', 'visit', 500, 'approved', '18 Mar', { note: 'Leibniz Gymnasium' }),
-    e('jonas', 'fair', 500, 'approved', '04 Apr', { note: 'Berlin Education Expo' }),
-    e('jonas', 'long_event', 500, 'approved', '05 Apr', { note: 'Berlin Education Expo — 2 full days' }),
-    e('jonas', 'visit', 500, 'approved', '12 Oct', { note: 'Frankfurt International School' }),
+    e('jonas', 'visit', 1000, 'approved', '03 Feb', { note: 'Goethe Gymnasium' }),
+    e('jonas', 'visit', 1000, 'approved', '18 Mar', { note: 'Leibniz Gymnasium' }),
+    e('jonas', 'fair', 1000, 'approved', '04 Apr', { note: 'Berlin Education Expo' }),
+    e('jonas', 'long_event', 1000, 'approved', '05 Apr', { note: 'Berlin Education Expo — 2 full days' }),
+    e('jonas', 'visit', 1000, 'approved', '12 Oct', { note: 'Frankfurt International School' }),
     e('jonas', 'interview', 250, 'approved', '10 Feb'),
     e('jonas', 'lead', 10, 'approved', '14 Jan', { note: 'Tim R.', unlocked: true }),
     e('jonas', 'lead_applied', 100, 'approved', '02 Mar', { note: 'Tim R. applied' }),
@@ -84,9 +84,9 @@ function seed() {
     e('lukas', 'info_session', 300, 'pending', '08 Dec', { note: 'Webinar for Graz Realgymnasium', verifyBy: 'rm', escalated: true,
       evidence: 'Supervisor escalated: 4 registered, 7 claimed — please confirm', flag: 'Escalated' }),
     e('sanne', 'profile', 20, 'approved', '02 Sep'),
-    e('sanne', 'visit', 500, 'approved', '14 Oct', { note: 'Amstel Lyceum' }),
-    e('sanne', 'fair', 500, 'approved', '18 Nov', { note: 'Amsterdam Uni Fair' }),
-    e('sanne', 'long_event', 500, 'pending', '18 Nov', { note: 'Amsterdam Uni Fair — 7 hours', verifyBy: 'supervisor',
+    e('sanne', 'visit', 1000, 'approved', '14 Oct', { note: 'Amstel Lyceum' }),
+    e('sanne', 'fair', 1000, 'approved', '18 Nov', { note: 'Amsterdam Uni Fair' }),
+    e('sanne', 'long_event', 1000, 'pending', '18 Nov', { note: 'Amsterdam Uni Fair — 7 hours', verifyBy: 'supervisor',
       evidence: 'Fair schedule 09:00–16:00 · check-in at 08:52' }),
     e('emre', 'profile', 20, 'approved', '01 Oct'),
     e('emre', 'visit', 500, 'approved', '06 Nov', { note: 'Frankfurt International School' }),

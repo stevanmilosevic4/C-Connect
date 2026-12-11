@@ -25,7 +25,7 @@
 | **Locked** | School & lead points. Count toward the level now; become spendable after an outcome. |
 
 ## 3. Points table
-Same points for students and alumni. **A school visit and a fair are worth the same** (500 ≈ €50 of rewards). **A fair of 5h+ earns double** (1,000 ≈ €100).
+**A school visit and a fair are worth the same** (500 ≈ €50 of rewards). **A fair of 5h+ earns double** (1,000 ≈ €100). **Alumni earn double** on visits, fairs and the long-fair bonus.
 
 | Activity | Points | Verified by | Cap |
 |---|---|---|---|
@@ -33,9 +33,9 @@ Same points for students and alumni. **A school visit and a fair are worth the s
 | Complete profile | 20 | Auto | Once |
 | Finish ambassador training (module + quiz) | 50 | Auto | Once |
 | **Visits & events** | | | |
-| Complete a school visit | 500 | School (1-click email) | Per visit |
-| Staff a fair or expo | 500 | Auto (stand code) | Per fair |
-| Long fair bonus (5h+) | +500 | Supervisor | Per fair |
+| Complete a school visit | 500 (alumni 1,000) | School (1-click email) | Per visit |
+| Staff a fair or expo | 500 (alumni 1,000) | Auto (stand code) | Per fair |
+| Long fair bonus (5h+) | +500 (alumni +1,000) | Supervisor | Per fair |
 | Host an info session / webinar (5+ registered) | 300 | Auto (registration link) | Per session |
 | Bring a prospect to an open day | 150 | Auto (event check-in) | Per prospect |
 | Join an RM on a recruitment trip | 300 | RM (1 tap) | Per day |

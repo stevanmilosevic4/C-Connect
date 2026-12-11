@@ -849,6 +849,7 @@ export function PointsAdmin({ nav }) {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <Pts n={a.pts} size={13} />
+                    {a.ptsAlumni && <div style={{ fontSize: 10.5, color: 'var(--text-subtle)' }}>alumni {fmt(a.ptsAlumni)}</div>}
                   </div>
                 </div>
               ))}

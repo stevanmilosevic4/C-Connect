@@ -169,7 +169,7 @@ export const regionalManager = {
   whatsapp: '+49 151 2345 6789',
 };
 
-// Points for an activity (same for students and alumni).
+// Points for an activity (alumni earn double for visits and fairs).
 const KIND_TO_ACTIVITY = { visit: 'visit', fair: 'fair', video: 'day_in_life', interview: 'interview', referral: 'lead_enrolled' };
 export function rewardFor(kind, role) {
   return pointsFor(KIND_TO_ACTIVITY[kind] || kind, role);

@@ -638,7 +638,7 @@ export function Fairs({ role, nav, me }) {
             <div style={{ fontWeight: 900, fontSize: 20, color: '#066b54', lineHeight: 1.1 }}>+{fmt(reward)} pts</div>
           </div>
           <div style={{ fontSize: 11.5, color: '#066b54', marginLeft: 'auto', maxWidth: 140, lineHeight: 1.4, textAlign: 'right' }}>
-            Check in with the stand code. Fair of 5h+? Claim +500 more in Earn.
+            Check in with the stand code. Fair of 5h+? Claim the same again in Earn.
           </div>
         </Card>
         {fairs.map((f) => {

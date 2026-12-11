@@ -79,7 +79,7 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **Local-language** translation / content.
 - Bring a **prospective student** to a Constructor event.
 
-> **[Decided] Points (v2):** profile 20 · training 50 · **visit 500 = fair 500** (≈ €50) · **fair 5h+ = 1,000** (≈ €100) · same for students & alumni · info session 300 · add school 20🔒 · lead 10🔒 → applies +100 → enrols +2,000 · day-in-life 250 · interview 250 · reel 100 · photo set 50 · social post 30 · creator 200–1,000 · train session 150 · activated trainee 100 · peer review 5. Full table: [POINTS.md](POINTS.md).
+> **[Decided] Points (v2):** profile 20 · training 50 · **visit 500 = fair 500** (≈ €50) · **fair 5h+ = 1,000** (≈ €100) · **alumni double** on visits & fairs · info session 300 · add school 20🔒 · lead 10🔒 → applies +100 → enrols +2,000 · day-in-life 250 · interview 250 · reel 100 · photo set 50 · social post 30 · creator 200–1,000 · train session 150 · activated trainee 100 · peer review 5. Full table: [POINTS.md](POINTS.md).
 - **[Decided]** **Levels:** Builder **2,000**, Constructor **5,000** + an outcome.
 - **[Decided]** **No caps** on activities or gift cards — unlimited, but **everything is verified before it pays**.
 - **[Decided]** **Marketing writes guidelines for videos and photos** (draft in app, marketing to finalise).
