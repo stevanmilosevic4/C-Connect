@@ -4,7 +4,7 @@ import { Button, Card, Badge, StatusPill, Avatar, Chip } from '../ds/index.jsx';
 import { Icon } from '../icons.jsx';
 import { AppBar, RoundBtn, Screen, SectionLabel, StatTile, ListRow, statusPill, pinColor } from '../shell.jsx';
 import { schools, inbox, fairs, school, countries } from '../data.js';
-import { usePoints, summary, queueFor, PEOPLE, leadsOf } from '../lib/points-store.js';
+import { usePoints, summary, queueFor, PEOPLE, leadsOf, vouchersDue } from '../lib/points-store.js';
 import { fmt } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
@@ -133,7 +133,7 @@ export function ParentProfile({ me, nav, onSignOut }) {
 function PointsBanner({ nav }) {
   const s = usePoints();
   const esc = queueFor(s, 'rm').length;
-  const rewards = s.redemptions.filter((r) => r.status === 'requested').length;
+  const rewards = s.redemptions.filter((r) => r.status === 'requested').length + vouchersDue(s).length;
   return (
     <button onClick={() => nav.go('points-admin')} style={{ display: 'flex', alignItems: 'center', gap: 11, width: '100%', textAlign: 'left',
       background: 'var(--cu-navy)', color: '#fff', border: 'none', borderRadius: 'var(--radius-md)', padding: '12px 13px', cursor: 'pointer' }}>

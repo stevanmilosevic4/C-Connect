@@ -11,7 +11,7 @@ import { SchoolsMap } from '../components/SchoolsMap.jsx';
 import { CountryPicker } from '../components/CountryPicker.jsx';
 import { ConstructorBanner, useMyPoints, WalletStrip, LevelProgress } from './points.jsx';
 import { submitActivity } from '../lib/points-store.js';
-import { fmt } from '../points.js';
+import { fmt, voucherFor } from '../points.js';
 
 const tierName = (k) => tiers.find((t) => t.key === k)?.name || k;
 
@@ -65,12 +65,12 @@ export function Dashboard({ me, nav, role }) {
         <SectionLabel>Earn &amp; resources</SectionLabel>
         {role === 'alumni' ? (
           <ListRow icon="award" iconColor="var(--cu-mobility-blue)" title="Answer an interview"
-            sub={`20 questions · +${fmt(rewardFor('interview'))} pts`}
+            sub={`20 questions · +${fmt(rewardFor('interview'))} pts + €${voucherFor('interview')} voucher`}
             right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
             onClick={() => nav.go('interview')} />
         ) : (
           <ListRow icon="camera" iconColor="var(--cu-mobility-blue)" title="Make a video"
-            sub={`Day in the life · +${fmt(rewardFor('video'))} pts`}
+            sub={`Day in the life · +${fmt(rewardFor('video'))} pts + €${voucherFor('day_in_life')} voucher`}
             right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />}
             onClick={() => nav.go('make-video')} />
         )}
@@ -605,6 +605,7 @@ export function LogVisit({ nav, params, role, me }) {
           <div>
             <div style={{ fontSize: 12.5, color: '#066b54' }}>Quest reward — once the school confirms</div>
             <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+{fmt(rewardFor('visit', role))} points</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#066b54', marginTop: 2 }}>+ €{voucherFor('visit')} Amazon voucher</div>
           </div>
         </Card>
         <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
@@ -637,6 +638,7 @@ export function Fairs({ role, nav, me, pushed = false }) {
           <div>
             <div style={{ fontSize: 12.5, color: '#066b54' }}>Staff a fair to earn</div>
             <div style={{ fontWeight: 900, fontSize: 20, color: '#066b54', lineHeight: 1.1 }}>+{fmt(reward)} pts</div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: '#066b54' }}>+ €{voucherFor('fair')} voucher</div>
           </div>
           <div style={{ fontSize: 11.5, color: '#066b54', marginLeft: 'auto', maxWidth: 140, lineHeight: 1.4, textAlign: 'right' }}>
             Check in with the stand code. Fair of 5h+? Claim the same again in Earn.

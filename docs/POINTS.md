@@ -37,7 +37,8 @@
 | Staff a fair or expo | 500 (alumni 1,000) | Auto (stand code) | Per fair |
 | Long fair bonus (5h+) | +500 (alumni +1,000) | Supervisor | Per fair |
 | Host an info session / webinar (5+ registered) | 300 | Auto (registration link) | Per session |
-| Bring a prospect to an open day | 150 | Auto (event check-in) | Per prospect |
+| Bring a prospective student to campus (open day or tour) | 500 | Auto (event check-in) | Per prospect |
+| Your campus guest applies | +500 | Auto (Salesforce) | Per prospect |
 | Join an RM on a recruitment trip | 300 | RM (1 tap) | Per day |
 | **Schools & leads** — _locked until outcome_ | | | |
 | Add a new school + contact emails | 20 🔒 | Auto (Salesforce dedupe, domain, bounce) | Per school |
@@ -67,6 +68,26 @@
 | Top 3 in region this season | 300 + prize | Auto | Per season |
 
 **Lock → unlock:** school points unlock when the school replies or a visit happens. Lead points unlock when the student confirms interest.
+
+## 3b. Amazon vouchers — on top of points
+Some activities also earn an **Amazon voucher**. It is released when the activity is approved and goes out in the **monthly batch**, with the store rewards.
+
+| Activity | Voucher |
+|---|---|
+| Complete a school visit | €50 |
+| Staff a fair or expo | €50 |
+| Long fair bonus (5h+) | +€50 → **€100 per long fair** |
+| Host an info session / webinar | €20 |
+| Bring a prospective student to campus | €20 |
+| Day-in-the-life video | €25 |
+| Alumni interview | €25 |
+| Short reel / TikTok | €10 |
+| Photos for social media (5+) | €10 |
+| Public post tagging Constructor | €5 |
+| Connect us with a creator | Possible — decided case by case |
+| Translate a page or brochure | **None** — points only |
+
+_Set by Stevan (2026-12-17): visit €50, info session €20, campus guest 500–1,000 pts + €20, translation no voucher. Reel €10, photos €10, post €5, video/interview €25 are proposed defaults — to confirm._
 
 ## 4. Levels
 | Level | Needs | Unlocks |
@@ -139,6 +160,7 @@ Shown on every video and photo submission, marked _"Draft — marketing team to 
 - **Ambassador (student / alumni):** Points tab (wallet, level progress, journey) · Earn catalog with verification for every activity · generic Submit form · Rewards store with redeem/cancel · Points history · Season leaderboard · Fair check-in · Train & mentor (Constructor) · Review peers (Builder+).
 - **Student Assistant (new role):** Review queue (approve / decline with reason / escalate to RM / bulk-approve trusted) · Leaderboard · job description.
 - **Regional Manager:** Points banner in Inbox · Points & rewards admin (Needs you · Rewards batch · Points table · Automation switches + fair codes) · People ranked by points and level.
+- **Vouchers:** shown on Activities, Earn, Submit, visit/fair/video screens. Points tab has an **Amazon vouchers** row (earned · in this month's batch · pending). History shows each voucher (on approval → in monthly batch → sent). RM **Rewards batch** lists vouchers due with a € total; **Mark batch as sent** covers store rewards and vouchers. Reviewers see the voucher next to the points.
 - **Backend:** `points_ledger`, `redemptions`, `points_balances` view in `supabase/schema.sql`; the app mirrors to them when Supabase is configured.
 - Demo data is shared across roles: approve something as Student Assistant and it appears in the student's wallet.
 

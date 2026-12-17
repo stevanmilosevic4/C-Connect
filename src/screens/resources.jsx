@@ -7,11 +7,11 @@ import { AppBar, RoundBtn, Screen, SectionLabel } from '../shell.jsx';
 import { brochures, rewardFor, me as ME } from '../data.js';
 import { submitWork } from '../lib/api.js';
 import { submitActivity } from '../lib/points-store.js';
-import { fmt } from '../points.js';
+import { fmt, voucherFor } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
 
-function RewardCard({ amount, when, label = 'Reward' }) {
+function RewardCard({ amount, when, label = 'Reward', voucher = 0 }) {
   return (
     <Card variant="success" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
       <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--cu-healthy-green)',
@@ -20,6 +20,7 @@ function RewardCard({ amount, when, label = 'Reward' }) {
       <div>
         <div style={{ fontSize: 12.5, color: '#066b54' }}>{label}{when ? ` — ${when}` : ''}</div>
         <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+{fmt(amount)} points</div>
+        {voucher > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: '#066b54', marginTop: 2 }}>+ €{voucher} Amazon voucher</div>}
       </div>
     </Card>
   );
@@ -128,7 +129,7 @@ export function MakeVideo({ nav, role }) {
           Film a short <strong style={{ fontWeight: 700 }}>“Day in the life of a student”</strong> video — a real,
           natural look at studying at Constructor University Bremen. Earn <strong style={{ fontWeight: 700 }}>{fmt(amount)} points</strong> when it’s approved.
         </div>
-        <RewardCard amount={amount} when="on approval" label="Video reward" />
+        <RewardCard amount={amount} when="on approval" label="Video reward" voucher={voucherFor('day_in_life')} />
 
         <SectionLabel>Filming guidelines · draft, marketing to finalise</SectionLabel>
         <Card style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -374,7 +375,7 @@ export function Interview({ nav, role }) {
         <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.55 }}>
           Share your Constructor story in a short written interview — answer the questions below and earn <strong style={{ fontWeight: 700 }}>{fmt(amount)} points</strong>.
         </div>
-        <RewardCard amount={amount} when="on approval" label="Interview reward" />
+        <RewardCard amount={amount} when="on approval" label="Interview reward" voucher={voucherFor('interview')} />
 
         {/* filmed interview opt-in */}
         <Card style={{ display: 'flex', flexDirection: 'column', gap: 10, borderLeft: '3px solid var(--cu-mobility-blue)' }}>

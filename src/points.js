@@ -54,19 +54,22 @@ export const ACTIVITIES = [
     cap: 'Once', proof: null, desc: 'Short online module + 10-question quiz (pass mark 8/10).' },
 
   // --- Visits & events ---
-  { key: 'visit', group: 'visits', label: 'Complete a school visit', pts: 500, ptsAlumni: 1000, verify: 'school',
+  { key: 'visit', group: 'visits', label: 'Complete a school visit', pts: 500, ptsAlumni: 1000, voucher: 50, verify: 'school',
     cap: 'Per visit', screen: 'map', proof: 'photos',
     desc: 'Request via the map, present, upload 2+ photos and a 3-line report.' },
-  { key: 'fair', group: 'visits', label: 'Staff a fair or expo', pts: 500, ptsAlumni: 1000, verify: 'auto',
+  { key: 'fair', group: 'visits', label: 'Staff a fair or expo', pts: 500, ptsAlumni: 1000, voucher: 50, verify: 'auto',
     cap: 'Per fair', screen: 'fairs', proof: 'code',
     desc: 'Sign up in Fairs, then enter the check-in code shown at the stand. Same points as a school visit. Alumni earn double.' },
-  { key: 'long_event', group: 'visits', label: 'Long fair bonus (5h+)', pts: 500, ptsAlumni: 1000, verify: 'supervisor',
-    cap: 'Per fair', proof: 'note', desc: 'A fair of 5 hours or more earns double: the fair points again on top.' },
-  { key: 'info_session', group: 'visits', label: 'Host an info session or webinar', pts: 300, verify: 'auto',
+  { key: 'long_event', group: 'visits', label: 'Long fair bonus (5h+)', pts: 500, ptsAlumni: 1000, voucher: 50, verify: 'supervisor',
+    cap: 'Per fair', proof: 'note', desc: 'A fair of 5 hours or more earns double: the fair points and voucher again on top.' },
+  { key: 'info_session', group: 'visits', label: 'Host an info session or webinar', pts: 300, voucher: 20, verify: 'auto',
     cap: 'Per session', proof: 'link',
     desc: 'At your old school or online. Attendees register via your personal link — 5+ attendees counts.' },
-  { key: 'bring_prospect', group: 'visits', label: 'Bring a prospect to an open day', pts: 150, verify: 'auto',
-    cap: 'Per prospect', proof: 'note', desc: 'They check in at the event with your referral code.' },
+  { key: 'bring_prospect', group: 'visits', label: 'Bring a prospective student to campus', pts: 500, ptsMax: 1000, voucher: 20, verify: 'auto',
+    cap: 'Per prospect', proof: 'note',
+    desc: 'To an open day or a campus tour. They check in with your code: +500. If they apply: +500 more.' },
+  { key: 'prospect_applied', group: 'visits', label: 'Your campus guest applies', pts: 500, verify: 'auto',
+    cap: 'Per prospect', proof: null, desc: 'Matched automatically when the student you brought to campus applies.' },
   { key: 'rm_trip', group: 'visits', label: 'Join a Regional Manager on a trip', pts: 300, verify: 'rm',
     cap: 'Per day', proof: 'note', desc: 'From the travel calendar. Join requests are approved by the recruitment team.' },
 
@@ -103,19 +106,19 @@ export const ACTIVITIES = [
     desc: 'How the school system works, application deadlines, where students usually apply, scholarships — what our team should know.' },
 
   // --- Content (marketing reviews it anyway) ---
-  { key: 'day_in_life', group: 'content', label: 'Day-in-the-life video', pts: 250, verify: 'marketing',
+  { key: 'day_in_life', group: 'content', label: 'Day-in-the-life video', pts: 250, voucher: 25, verify: 'marketing',
     cap: 'Once a year', screen: 'make-video', proof: 'file', guide: 'video', roles: ['student'], desc: '60–90 seconds, real and natural.' },
-  { key: 'interview', group: 'content', label: 'Alumni interview', pts: 250, verify: 'marketing',
+  { key: 'interview', group: 'content', label: 'Alumni interview', pts: 250, voucher: 25, verify: 'marketing',
     cap: 'Once', screen: 'interview', proof: 'file', roles: ['alumni'], desc: '20 written questions + headshot.' },
-  { key: 'reel', group: 'content', label: 'Short reel / TikTok', pts: 100, verify: 'marketing',
+  { key: 'reel', group: 'content', label: 'Short reel / TikTok', pts: 100, voucher: 10, verify: 'marketing',
     cap: 'Per reel', proof: 'file', guide: 'video', desc: 'Vertical, 15–45 seconds, usable on our channels.' },
-  { key: 'photo_set', group: 'content', label: 'Photos for social media (5+)', pts: 50, verify: 'marketing',
+  { key: 'photo_set', group: 'content', label: 'Photos for social media (5+)', pts: 50, voucher: 10, verify: 'marketing',
     cap: 'Per set', proof: 'file', guide: 'photo', desc: 'Campus life, events or a visit — consent from people shown.' },
-  { key: 'social_post', group: 'content', label: 'Public post tagging Constructor', pts: 30, verify: 'supervisor',
+  { key: 'social_post', group: 'content', label: 'Public post tagging Constructor', pts: 30, voucher: 5, verify: 'supervisor',
     cap: 'Per post', proof: 'link', desc: 'Paste the link. Must tag Constructor University Bremen.' },
-  { key: 'translation', group: 'content', label: 'Translate a page or brochure', pts: 100, verify: 'marketing',
+  { key: 'translation', group: 'content', label: 'Translate a page or brochure', pts: 100, verify: 'marketing', noVoucher: true,
     cap: 'Per piece', proof: 'file', desc: 'Into your native language, on request from marketing.' },
-  { key: 'creator', group: 'content', label: 'Connect us with a creator', pts: 200, ptsMax: 1000, verify: 'marketing',
+  { key: 'creator', group: 'content', label: 'Connect us with a creator', pts: 200, ptsMax: 1000, voucherNote: 'possible voucher', verify: 'marketing',
     cap: 'When they post', proof: 'link', desc: '200–1,000 points by reach, once the creator posts about us.' },
 
   // --- Train & mentor (Constructor level unlocks this) ---
@@ -137,6 +140,15 @@ export const ACTIVITIES = [
 ];
 
 export const activity = (key) => ACTIVITIES.find((a) => a.key === key);
+
+// Amazon vouchers come ON TOP of points for selected activities. Released on
+// approval and sent in the monthly batch. Vouchers are never cash.
+export const voucherFor = (key) => activity(key)?.voucher || 0;
+export function voucherText(key) {
+  const a = activity(key);
+  if (a?.voucher) return `€${a.voucher} voucher`;
+  return a?.voucherNote || '';
+}
 
 export function pointsFor(key, role) {
   const a = activity(key);
@@ -228,6 +240,7 @@ export const RULES = [
   'Anything over 500 points that isn’t auto-verified is escalated to the Regional Manager.',
   'Fake submissions: all pending points void, points clawed back, access removed.',
   'Gift cards: Builder level+, no monthly limit, fulfilled in one monthly batch.',
+  'Amazon vouchers come on top of points for visits, fairs, info sessions, campus guests and content — released on approval, sent in the monthly batch.',
   'Points are for student and alumni ambassadors only.',
 ];
 
