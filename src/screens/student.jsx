@@ -6,7 +6,7 @@ import {
   AppBar, RoundBtn, Screen, SectionLabel, StatTile, ListRow, statusPill, pinColor,
   HistoryLog,
 } from '../shell.jsx';
-import { tiers, requests, fairs, schools, school, rewardFor, allCountries, citiesIn, schoolsIn } from '../data.js';
+import { tiers, requests, fairs, schools, school, rewardFor, regionalManager, allCountries, citiesIn, schoolsIn } from '../data.js';
 import { SchoolsMap } from '../components/SchoolsMap.jsx';
 import { CountryPicker } from '../components/CountryPicker.jsx';
 import { ConstructorBanner, useMyPoints, WalletStrip, LevelProgress } from './points.jsx';
@@ -622,12 +622,13 @@ export function LogVisit({ nav, params, role, me }) {
 }
 
 // ============ FAIRS ============
-export function Fairs({ role, nav, me }) {
+export function Fairs({ role, nav, me, pushed = false }) {
   const [going, setGoing] = React.useState(fairs.filter((f) => f.mine).map((f) => f.id));
   const reward = rewardFor('fair', role);
   return (
     <>
-      <AppBar title="Fairs &amp; expos" subtitle="Posted by your Regional Manager" right={<RoundBtn name="search" />} />
+      <AppBar left={pushed ? <RoundBtn name="chevronLeft" onClick={nav.back} /> : null}
+        title="Fairs &amp; expos" subtitle="Posted by your Regional Manager" right={<RoundBtn name="search" />} />
       <Screen bg="var(--surface-subtle)">
         <Card variant="success" style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
           <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--cu-healthy-green)',
@@ -700,29 +701,83 @@ export function Profile({ me, nav, onSignOut }) {
   );
 }
 
-// ============ REFER A STUDENT ============
+// ============ REFER A STUDENT (with feedback → Regional Manager) ============
+const PROGRAMME_AREAS = ['Not sure yet', 'Computer Science & AI', 'Engineering & Robotics', 'Natural Sciences & Mathematics',
+  'Business, Economics & Management', 'Society, Politics & Psychology'];
+const LEVELS_OF_STUDY = ['Bachelor', 'Master', 'Pre-Bachelor (foundation)'];
+const INTEREST = ['Very interested', 'Somewhat interested', 'Just curious'];
+const INTAKES = ['Fall 2027', 'Spring 2028', 'Fall 2028', 'Later / not sure'];
+
+function Pills({ options, value, onChange }) {
+  return (
+    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginTop: 6 }}>
+      {options.map((o) => <Chip key={o} active={value === o} onClick={() => onChange(o)}>{o}</Chip>)}
+    </div>
+  );
+}
+
 export function ReferStudent({ nav, me }) {
-  const [referCountry, setReferCountry] = React.useState('');
-  const [name, setName] = React.useState('');
+  const [f, setF] = React.useState({ name: '', school: '', country: '', email: '', whatsapp: '', level: 'Bachelor',
+    programme: 'Not sure yet', interest: '', intake: '', notes: '', consent: false });
+  const [sent, setSent] = React.useState(false);
+  const up = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
+  const ok = f.name.trim() && (f.email.trim() || f.whatsapp.trim()) && f.interest && f.consent;
+
+  if (sent) return (
+    <Screen bg="var(--surface-subtle)">
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 14, padding: '0 18px' }}>
+        <span style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--cu-healthy-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={32} color="#fff" stroke={3} /></span>
+        <div style={{ fontWeight: 900, fontSize: 21, color: 'var(--cu-navy)' }}>Referral sent</div>
+        <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5, maxWidth: 300 }}>
+          {f.name} and your notes went straight to {regionalManager.name}, your Regional Manager. {f.name.split(' ')[0]} gets a link to confirm their interest — then your points start.
+        </div>
+        <Button variant="primary" size="lg" block style={{ maxWidth: 280 }} onClick={() => nav.reset('activities')}>Done</Button>
+      </div>
+    </Screen>
+  );
+
   return (
     <>
       <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Refer a student" />
       <Screen bg="var(--surface-subtle)">
-        <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>
-          Know a student who would thrive at Constructor University Bremen? Refer them. They get a link to confirm their interest — then your points start.
+        <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          Know a student who would thrive at Constructor University Bremen? Tell us about them — your referral and notes go straight to {regionalManager.name}, your Regional Manager.
         </div>
-        <div><label style={lbl}>Student name</label>
-          <input className="cu-input" placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} style={{ marginTop: 6 }} /></div>
-        <div><label style={lbl}>Their school</label>
-          <input className="cu-input" placeholder="Current school" style={{ marginTop: 6 }} /></div>
-        <div><label style={lbl}>Country of school</label>
-          <div style={{ marginTop: 6 }}><CountryPicker value={referCountry} onSelect={setReferCountry} /></div></div>
-        <div><label style={lbl}>Their email (optional)</label>
-          <input className="cu-input" type="email" placeholder="name@email.com" style={{ marginTop: 6 }} /></div>
+
+        <SectionLabel>The student</SectionLabel>
+        <div><label style={lbl}>Full name</label>
+          <input className="cu-input" placeholder="Full name" value={f.name} onChange={up('name')} style={{ marginTop: 6 }} /></div>
+        <div><label style={lbl}>Current school</label>
+          <input className="cu-input" placeholder="School name" value={f.school} onChange={up('school')} style={{ marginTop: 6 }} /></div>
+        <div><label style={lbl}>Country</label>
+          <div style={{ marginTop: 6 }}><CountryPicker value={f.country} onSelect={up('country')} /></div></div>
+        <div><label style={lbl}>Email</label>
+          <input className="cu-input" type="email" placeholder="name@email.com" value={f.email} onChange={up('email')} style={{ marginTop: 6 }} /></div>
         <div><label style={lbl}>WhatsApp number</label>
-          <input className="cu-input" type="tel" inputMode="tel" placeholder="Full international format, e.g. +254 712 345678" style={{ marginTop: 6 }} /></div>
-        <div><label style={lbl}>Why would they be a good fit?</label>
-          <textarea className="cu-input" rows={3} placeholder="A short note…" style={{ marginTop: 6 }} /></div>
+          <input className="cu-input" type="tel" inputMode="tel" placeholder="Full international format, e.g. +254 712 345678" value={f.whatsapp} onChange={up('whatsapp')} style={{ marginTop: 6 }} /></div>
+
+        <SectionLabel>Their interest</SectionLabel>
+        <div><label style={lbl}>How interested are they?</label><Pills options={INTEREST} value={f.interest} onChange={up('interest')} /></div>
+        <div><label style={lbl}>Level of study</label><Pills options={LEVELS_OF_STUDY} value={f.level} onChange={up('level')} /></div>
+        <div><label style={lbl}>Area of interest</label>
+          <select className="cu-input" value={f.programme} onChange={up('programme')} style={{ marginTop: 6 }}>
+            {PROGRAMME_AREAS.map((o) => <option key={o}>{o}</option>)}
+          </select></div>
+        <div><label style={lbl}>When would they start?</label><Pills options={INTAKES} value={f.intake} onChange={up('intake')} /></div>
+        <div><label style={lbl}>Your feedback</label>
+          <textarea className="cu-input" rows={4} value={f.notes} onChange={up('notes')} style={{ marginTop: 6 }}
+            placeholder="Strengths, grades, what they asked about (scholarships, housing, visa), concerns, the best time to reach them…" /></div>
+
+        <button onClick={() => setF((x) => ({ ...x, consent: !x.consent }))} style={{ display: 'flex', gap: 10, alignItems: 'flex-start',
+          background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
+          <span style={{ width: 22, height: 22, borderRadius: 6, flex: 'none', marginTop: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: f.consent ? 'none' : '2px solid var(--border-default)', background: f.consent ? 'var(--cu-mobility-blue)' : '#fff' }}>
+            {f.consent && <Icon name="check" size={14} color="#fff" stroke={3} />}</span>
+          <span style={{ fontSize: 13, color: 'var(--text-body)', lineHeight: 1.45 }}>
+            They agreed that Constructor University Bremen may contact them.</span>
+        </button>
+
         <Card variant="success" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 44, height: 44, borderRadius: '50%', background: 'var(--cu-healthy-green)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
@@ -733,12 +788,13 @@ export function ReferStudent({ nav, me }) {
             <div style={{ fontSize: 11.5, color: '#066b54' }}>Enough for a €200 gift card in Rewards</div>
           </div>
         </Card>
-        <Button variant="primary" size="lg" block iconRight={<Icon name="arrowRight" size={18} />}
+        <Button variant="primary" size="lg" block style={{ flex: 'none' }} disabled={!ok} iconRight={<Icon name="send" size={18} />}
           onClick={() => {
-            if (me?.who) submitActivity({ who: me.who, act: 'lead', role: 'student', note: name || 'Referred student',
-              evidence: 'Awaiting the student’s confirmation link' });
-            nav.reset('home');
-          }}>Send referral</Button>
+            if (me?.who) submitActivity({ who: me.who, act: 'lead', role: 'student', note: f.name,
+              evidence: 'Awaiting the student’s confirmation link', lead: { ...f } });
+            setSent(true);
+          }}>Send to {regionalManager.name.split(' ')[0]}</Button>
+        {!ok && <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center' }}>Name, an email or WhatsApp, their interest and consent are needed.</div>}
       </Screen>
     </>
   );

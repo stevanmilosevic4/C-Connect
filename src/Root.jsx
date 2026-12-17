@@ -12,6 +12,7 @@ const ROLE_META = [
   { key: 'alumni', label: 'Alumni', icon: 'award' },
   { key: 'parent', label: 'Parent', icon: 'users' },
   { key: 'assistant', label: 'Student Assistant', icon: 'shield' },
+  { key: 'marketing', label: 'Marketing', icon: 'camera' },
   { key: 'rm', label: 'Constructor University Bremen', icon: 'target' },
 ];
 

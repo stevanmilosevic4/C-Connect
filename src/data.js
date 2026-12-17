@@ -230,6 +230,10 @@ export const notifications = {
   ],
 };
 notifications.alumni = notifications.student;
+notifications.marketing = [
+  { id: 'm1', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'New content to review',
+    sub: 'A reel, a day-in-the-life video and a photo set', when: '1h ago' },
+];
 notifications.assistant = [
   { id: 'a1', icon: 'shield', color: 'var(--cu-confident-blue)', title: '4 items to review',
     sub: 'Visit photos, a fair bonus and 2 social posts', when: '1h ago' },
@@ -247,6 +251,7 @@ export const me = {
   parent: { name: 'Thomas Becker', role: 'Parent Ambassador', child: 'Lena, applying 2026',
     schoolsAdded: 4, visits: 3, referrals: 2, countries: ['Germany'], video: { status: 'none', verifiedOn: null } },
   assistant: { who: 'sofia', name: 'Sofia Petrova', role: 'Student Assistant', region: 'Germany' },
+  marketing: { who: 'clara', name: 'Clara Weiss', role: 'Marketing Team', region: 'Bremen' },
   rm: { name: 'Lena Vogt', role: 'Regional Manager', region: 'Germany', pending: 3,
     ambassadors: 24, schools: 48, fairs: 3 },
 };

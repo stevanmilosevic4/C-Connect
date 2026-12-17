@@ -46,11 +46,15 @@
 | Your referral applies | 100 | Auto (Salesforce) | Per student |
 | Your referral enrols | 2,000 | Auto (Salesforce) | Per student |
 | Sign-up sheet lead (confirmed) | 5 | Auto (opt-in link) | Per lead |
+| **Help prospective students** — _goes to the Regional Manager_ | | | |
+| Talk to a prospective or admitted student | 50 | RM | Per conversation |
+| Give a campus tour (students) | 150 | Supervisor | Per tour |
+| Share insight about your country | 50 | RM | Per report |
 | **Content** — _marketing reviews it anyway_ | | | |
 | Day-in-the-life video (students) | 250 | Marketing | 1 / year |
 | Alumni interview | 250 | Marketing | Once |
 | Short reel / TikTok | 100 | Marketing | Per reel |
-| Photo set (5+ usable) | 50 | Marketing | Per set |
+| Photos for social media (5+) | 50 | Marketing | Per set |
 | Public post tagging Constructor | 30 | Supervisor | Per post |
 | Translate a page or brochure | 100 | Marketing | Per piece |
 | Connect us with a creator who posts | 200–1,000 by reach | Marketing | When they post |
@@ -129,6 +133,9 @@ Shown on every video and photo submission, marked _"Draft — marketing team to 
 - 3 activated trainees also counts as the Constructor "outcome" — so great trainers can reach the top level.
 
 ## 9. What's in the app now
+- **Activities tab (students & alumni):** every activity in one place, grouped — Visits & fairs · Students & leads · Photos & videos · On campus · Train & mentor. Each shows its points and **where it goes** (School, Automatic, Regional Manager, Marketing, Recruitment team). Fairs moved here from the tab bar.
+- **Refer a student with feedback:** interest level, level of study, area of interest, start date, the ambassador's notes and contact consent. Goes straight to the Regional Manager's **Student leads** screen (email / WhatsApp / mark contacted).
+- **Marketing (new role):** Content review queue for photos, videos and reels, plus the guidelines.
 - **Ambassador (student / alumni):** Points tab (wallet, level progress, journey) · Earn catalog with verification for every activity · generic Submit form · Rewards store with redeem/cancel · Points history · Season leaderboard · Fair check-in · Train & mentor (Constructor) · Review peers (Builder+).
 - **Student Assistant (new role):** Review queue (approve / decline with reason / escalate to RM / bulk-approve trusted) · Leaderboard · job description.
 - **Regional Manager:** Points banner in Inbox · Points & rewards admin (Needs you · Rewards batch · Points table · Automation switches + fair codes) · People ranked by points and level.

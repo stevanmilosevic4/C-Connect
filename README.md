@@ -61,9 +61,11 @@ an iOS device frame. Four ambassador experiences:
 
 - **Student / Alumni** — dashboard with points wallet + level progress, the
   schools map, school detail + history, the 2-step visit request → email preview →
-  approval flow, log-visit (photos), fairs with check-in codes, the **Points** tab
+  approval flow, log-visit (photos), the **Activities** tab (every way to help, incl.
+  fairs and referrals with feedback for the Regional Manager), the **Points** tab
   (earn catalog, rewards store, history, leaderboard, train & mentor), and profile.
 - **Student Assistant** — review queue for submissions the system can't auto-verify.
+- **Marketing** — content review for photos, videos and reels, plus the guidelines.
 - **Parent** — contribution dashboard, add-school / refer-student, contacts.
 - **Regional Manager** — country inbox, request review (approve / decline & send),
   fair management, school database, ambassador activity, **Points & rewards** admin.
