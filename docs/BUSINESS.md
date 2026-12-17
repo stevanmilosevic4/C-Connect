@@ -150,6 +150,7 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 
 <a id="11-rewards"></a>
 ## 11. Rewards catalog & non-profit constraints
+- **[Decided 2026-12-17]** **Amazon vouchers on top of points** for key activities: school visit €50, fair €50 (5h+ fair €100), info session €20, bringing a prospective student to campus €20 (+500 pts on check-in, +500 if they apply). Content earns smaller vouchers. **Translation: points only.** Creator intros: possible voucher. Sent in the monthly batch. See [POINTS.md §3b](POINTS.md#3b-amazon-vouchers--on-top-of-points).
 - **[Decided]** ~~Cash per activity~~ → **no cash** (non-profit). Rewards store: merch, gift cards, experiences, level perks — see [POINTS.md §5](POINTS.md#5-rewards-store).
 - **[Idea] High-value perks for first-years who reach a level:**
   - **Guaranteed campus housing for Year 2 & Year 3.**
@@ -169,3 +170,5 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - [x] Move the app from a **tier-by-counts** model to a **points** model.
 - [ ] Tune point values after the first season (Winter 2026/27).
 - [ ] **Marketing** to finalise video & photo guidelines.
+- [ ] Confirm proposed voucher amounts: reel €10, photos €10, post €5, video/interview €25; creator vouchers case by case.
+- [ ] **Finance check** on Amazon vouchers for a non-profit (same as gift cards).

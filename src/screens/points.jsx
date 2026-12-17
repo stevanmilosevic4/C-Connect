@@ -11,11 +11,12 @@ import { AppBar, RoundBtn, Screen, SectionLabel, ListRow, TierLadder, TerminalPr
 import {
   ACTIVITIES, ACTIVITY_GROUPS, VERIFY, LEVELS, REWARD_CATALOG, REWARD_GROUPS, SEASON, RULES,
   activity, pointsFor, meetsLevel, fmt, POINT_VALUE_EUR, CONTENT_GUIDELINES, GUIDELINES_STATUS,
+  voucherFor, voucherText,
 } from '../points.js';
 import {
   usePoints, summary, historyOf, leaderboard, queueFor, submitActivity, reviewEntry, escalateEntry,
   canRedeem, redeem, fulfilAll, cancelRedemption, setSetting, checkInCode, resetPoints,
-  PEOPLE, FAIR_CODES, TRAINING_CODE, leadsOf, updateLead,
+  PEOPLE, FAIR_CODES, TRAINING_CODE, leadsOf, updateLead, vouchersDue,
 } from '../lib/points-store.js';
 import { fairs, regionalManager } from '../data.js';
 
@@ -32,6 +33,18 @@ export function useMyPoints(who) {
 // ---- Small atoms -------------------------------------------------------------
 export function Pts({ n, size = 14, color = 'var(--cu-navy)', plus = false }) {
   return <span style={{ fontWeight: 900, fontSize: size, color, whiteSpace: 'nowrap' }}>{plus && n > 0 ? '+' : ''}{fmt(n)} pts</span>;
+}
+
+// Amazon voucher that comes on top of the points (visits, fairs, content…).
+export function VoucherTag({ act, text, size = 11 }) {
+  const t = text || voucherText(act);
+  if (!t) return null;
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: size, fontWeight: 700,
+      color: '#8a5a00', background: 'rgba(255,196,0,0.16)', padding: '2px 7px', borderRadius: 999, whiteSpace: 'nowrap' }}>
+      <Icon name="gift" size={size + 1} /> {t[0] === '€' ? `+ ${t}` : t}
+    </span>
+  );
 }
 
 export function VerifyChip({ v }) {
@@ -152,6 +165,11 @@ export function PointsHub({ me, nav }) {
             <Button variant="primary" size="md" block iconLeft={<Icon name="bag" size={18} />} onClick={() => nav.go('rewards')}>Rewards</Button>
           </div>
           <ListRow icon="list" iconColor="var(--cu-navy)" title="Points history" sub={`${sm.approvedCount} approved · ${fmt(sm.pending)} pending`} right={chev} onClick={() => nav.go('points-history')} />
+          {(sm.vouchersEarned > 0 || sm.vouchersPending > 0) && (
+            <ListRow icon="gift" iconColor="#c98a00" title="Amazon vouchers"
+              sub={`€${sm.vouchersEarned} earned${sm.vouchersDue ? ` · €${sm.vouchersDue} in this month’s batch` : ''}${sm.vouchersPending ? ` · €${sm.vouchersPending} pending` : ''}`}
+              right={chev} onClick={() => nav.go('points-history')} />
+          )}
           <ListRow icon="trophy" iconColor="var(--cu-shiny-yellow)" title="Leaderboard" sub={`${SEASON.name} · ends ${SEASON.ends}`} right={chev} onClick={() => nav.go('leaderboard')} />
           {meetsLevel(sm.level, 'builder') && s.settings.peerReview && (
             <ListRow icon="shield" iconColor="var(--cu-confident-blue)" title="Review peers" sub="+5 per review · Builder perk" right={chev} onClick={() => nav.go('review-queue')} />
@@ -183,6 +201,7 @@ export function PointsHub({ me, nav }) {
             <div><strong style={{ fontWeight: 700 }}>Balance</strong> — spend in the Rewards store.</div>
             <div><strong style={{ fontWeight: 700 }}>Pending</strong> — submitted, being verified.</div>
             <div><strong style={{ fontWeight: 700 }}>Locked</strong> — school and lead points count toward your level now, and become spendable once there’s a real outcome.</div>
+            <div><strong style={{ fontWeight: 700 }}>Vouchers</strong> — visits, fairs, info sessions, campus guests and content also earn an Amazon voucher on top. Sent in the monthly batch once approved.</div>
             <div style={{ fontSize: 12, color: 'var(--text-subtle)' }}>Points have no cash value and can’t be exchanged for money.</div>
           </Card>
         </div>
@@ -227,6 +246,7 @@ export function EarnCatalog({ me, role, nav }) {
                           <VerifyChip v={a.verify} />
                           {a.locked && <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                             <Icon name="lock" size={11} /> until outcome</span>}
+                          <VoucherTag act={a.key} />
                           <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>{a.cap}</span>
                         </div>
                       </div>
@@ -323,7 +343,7 @@ export function SubmitActivity({ me, role, nav, params }) {
       <Done nav={nav} title={approved ? `+${fmt(done.pts)} points` : 'Submitted'}
         body={approved
           ? (done.locked ? `Counted toward your level. ${a.unlock || ''}` : 'Verified automatically and added to your balance.')
-          : `${fmt(done.pts)} points are pending. ${VERIFY[a.verify].how}`} />
+          : `${fmt(done.pts)} points${done.voucher ? ` + €${done.voucher} voucher` : ''} pending. ${VERIFY[a.verify].how}`} />
     );
   }
 
@@ -338,6 +358,8 @@ export function SubmitActivity({ me, role, nav, params }) {
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 12.5, color: '#066b54' }}>{a.locked ? 'Counts toward your level — spendable after an outcome' : 'Earn on approval'}</div>
             <div style={{ fontWeight: 900, fontSize: 22, color: '#066b54', lineHeight: 1.1 }}>+{fmt(pts)} points{a.ptsMax ? ` – ${fmt(a.ptsMax)}` : ''}</div>
+            {voucherFor(a.key) > 0 && <div style={{ fontSize: 13, fontWeight: 700, color: '#066b54', marginTop: 2 }}>+ €{voucherFor(a.key)} Amazon voucher</div>}
+            {a.noVoucher && <div style={{ fontSize: 12, color: '#066b54', marginTop: 2 }}>Points only — no voucher for this one.</div>}
           </div>
         </Card>
         <div style={{ fontSize: 13.5, color: 'var(--text-body)', lineHeight: 1.5 }}>{a.desc}</div>
@@ -488,7 +510,7 @@ export function PointsHistory({ me, nav }) {
             <Chip key={k} active={f === k} onClick={() => setF(k)}>{l}</Chip>
           ))}
         </div>
-        <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <Card style={{ padding: 0, overflow: 'hidden', flex: 'none' }}>
           {items.length === 0 && <div style={{ padding: 14, fontSize: 13.5, color: 'var(--text-muted)' }}>Nothing here yet.</div>}
           {items.map((x, i) => {
             const spend = x.kind === 'spend';
@@ -512,6 +534,9 @@ export function PointsHistory({ me, nav }) {
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 5, flexWrap: 'wrap' }}>
                     <StatusPill status={pill}>{label}</StatusPill>
                     {x.locked && <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Locked · {a?.unlock}</span>}
+                    {!spend && x.voucher > 0 && x.status !== 'declined' && (
+                      <VoucherTag text={`€${x.voucher} voucher · ${x.status === 'approved' ? (x.voucherSent ? 'sent' : 'in monthly batch') : 'on approval'}`} />
+                    )}
                     {x.status === 'pending' && a && <VerifyChip v={x.escalated ? 'rm' : x.verifyBy || a.verify} />}
                     {x.reason && <span style={{ fontSize: 11.5, color: '#b3160a' }}>{x.reason}</span>}
                     {x.status === 'requested' && (
@@ -543,7 +568,7 @@ export function Leaderboard({ me, nav, root = false }) {
             <Icon name="trophy" size={18} color="#a87a00" /> Season prizes · ends {SEASON.ends}</div>
           {SEASON.prizes.map((p) => <div key={p} style={{ fontSize: 12.5, color: 'var(--text-body)' }}>{p}</div>)}
         </Card>
-        <Card style={{ padding: 0, overflow: 'hidden' }}>
+        <Card style={{ padding: 0, overflow: 'hidden', flex: 'none' }}>
           {rows.map((r, i) => {
             const mine = me && r.who === me.who;
             return (
@@ -573,7 +598,7 @@ export function FairCheckIn({ me, role, nav, params }) {
   const [code, setCode] = React.useState('');
   const [err, setErr] = React.useState(null);
   const [done, setDone] = React.useState(null);
-  if (done) return <Done nav={nav} to="activities" title={`+${fmt(done.pts)} points`} body={`Checked in at ${f.name}. Verified automatically — no review needed.`} />;
+  if (done) return <Done nav={nav} to="activities" title={`+${fmt(done.pts)} points`} body={`Checked in at ${f.name}. Verified automatically — no review needed.${done.voucher ? ` Your €${done.voucher} Amazon voucher goes out in the monthly batch.` : ''}`} />;
   const submit = () => {
     setErr(null);
     try { setDone(checkInCode(me.who, 'fair', code, FAIR_CODES[f.id], role, f.name)); } catch (e) { setErr(e.message); }
@@ -592,7 +617,7 @@ export function FairCheckIn({ me, role, nav, params }) {
         {err && <div style={{ fontSize: 13, color: 'var(--cu-web-red)', fontWeight: 600, textAlign: 'center' }}>{err}</div>}
         <div style={{ flex: 1 }} />
         <Button variant="primary" size="lg" block style={{ flex: 'none' }} disabled={code.trim().length < 4} onClick={submit}>
-          Check in · +{fmt(pointsFor('fair', role))} pts</Button>
+          Check in · +{fmt(pointsFor('fair', role))} pts + €{voucherFor('fair')}</Button>
       </Screen>
     </>
   );
@@ -710,7 +735,10 @@ export function ReviewQueue({ me, nav, root = false, peer = false, verifier = 's
                   <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)' }}>{p?.name}</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{a.label} · {x.date}</div>
                 </div>
-                <Pts n={x.pts} size={14} color="var(--cu-healthy-green)" plus />
+                <span style={{ textAlign: 'right' }}>
+                  <Pts n={x.pts} size={14} color="var(--cu-healthy-green)" plus />
+                  {x.voucher > 0 && <div style={{ fontSize: 11, fontWeight: 700, color: '#8a5a00' }}>+ €{x.voucher} voucher</div>}
+                </span>
               </div>
               {x.note && <div style={{ fontSize: 13, color: 'var(--text-body)' }}>{x.note}</div>}
               {x.evidence && (
@@ -797,11 +825,13 @@ export function PointsAdmin({ nav }) {
   const esc = queueFor(s, 'rm');
   const open = s.redemptions.filter((r) => r.status === 'requested');
   const openPts = open.reduce((a, r) => a + r.pts, 0);
+  const vds = vouchersDue(s);
+  const vdsEur = vds.reduce((a, x) => a + x.voucher, 0);
   const [tab, setTab] = React.useState('today');
   const act = (x, st) => reviewEntry(x.id, st, 'Regional Manager', st === 'declined' ? 'Declined by Regional Manager' : '');
   return (
     <>
-      <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Points & rewards" subtitle={`${esc.length} need you · ${open.length} rewards to send`} />
+      <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Points & rewards" subtitle={`${esc.length} need you · ${open.length + vds.length} rewards to send`} />
       <Screen bg="var(--surface-subtle)">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 'none' }}>
           {[['today', 'Needs you'], ['rewards', 'Rewards batch'], ['rules', 'Points table'], ['auto', 'Automation']].map(([k, l]) => (
@@ -823,7 +853,10 @@ export function PointsAdmin({ nav }) {
                     <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-strong)' }}>{PEOPLE[x.who]?.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{activity(x.act).label} · {x.date}</div>
                   </div>
-                  <Pts n={x.pts} size={14} color="var(--cu-healthy-green)" plus />
+                  <span style={{ textAlign: 'right' }}>
+                    <Pts n={x.pts} size={14} color="var(--cu-healthy-green)" plus />
+                    {x.voucher > 0 && <div style={{ fontSize: 11, fontWeight: 700, color: '#8a5a00' }}>+ €{x.voucher} voucher</div>}
+                  </span>
                 </div>
                 {x.note && <div style={{ fontSize: 13, color: 'var(--text-body)' }}>{x.note}</div>}
                 {x.evidence && <div style={{ fontSize: 12.5, color: '#8a5a00', background: 'var(--status-warning-bg)', padding: '7px 9px', borderRadius: 8 }}>{x.evidence}</div>}
@@ -845,21 +878,35 @@ export function PointsAdmin({ nav }) {
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Est. cost €{fmt(Math.round(openPts * POINT_VALUE_EUR))} · sent in one batch on the 1st</div>
               </div>
             </Card>
+            <Card style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Icon name="gift" size={26} color="#c98a00" />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 900, fontSize: 16, color: 'var(--cu-navy)' }}>{vds.length} Amazon vouchers · €{fmt(vdsEur)}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>Earned on top of points · approved activities only</div>
+              </div>
+            </Card>
+            {open.length > 0 && <SectionLabel>Store rewards</SectionLabel>}
             {open.map((r) => (
               <ListRow key={r.id} icon={rewardOf(r.reward)?.icon || 'gift'} iconColor="var(--cu-mobility-blue)"
                 title={rewardOf(r.reward)?.name} sub={`${PEOPLE[r.who]?.name} · ${r.date}`} right={<Pts n={r.pts} size={13} />} />
             ))}
-            <Button variant="primary" size="lg" block style={{ flex: 'none' }} disabled={!open.length} iconRight={<Icon name="check" size={18} />} onClick={fulfilAll}>
+            {vds.length > 0 && <SectionLabel>Amazon vouchers</SectionLabel>}
+            {vds.map((x) => (
+              <ListRow key={x.id} icon="gift" iconColor="#c98a00"
+                title={`€${x.voucher} Amazon voucher`} sub={`${PEOPLE[x.who]?.name} · ${activity(x.act)?.label}`}
+                right={<span style={{ fontWeight: 900, fontSize: 13, color: 'var(--cu-navy)' }}>€{x.voucher}</span>} />
+            ))}
+            <Button variant="primary" size="lg" block style={{ flex: 'none' }} disabled={!open.length && !vds.length} iconRight={<Icon name="check" size={18} />} onClick={fulfilAll}>
               Mark batch as sent</Button>
             <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
-              Admin task, once a month: export the list, order gift cards in bulk, ship merch, tap “sent”.
+              Admin task, once a month: export the list, buy Amazon vouchers and gift cards in bulk, ship merch, tap “sent”.
             </div>
           </>
         )}
 
         {tab === 'rules' && (
           <>
-            <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Card style={{ padding: 0, overflow: 'hidden', flex: 'none' }}>
               {ACTIVITIES.map((a, i) => (
                 <div key={a.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderTop: i ? '1px solid var(--border-subtle)' : 'none' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -872,6 +919,7 @@ export function PointsAdmin({ nav }) {
                   <div style={{ textAlign: 'right' }}>
                     <Pts n={a.pts} size={13} />
                     {a.ptsAlumni && <div style={{ fontSize: 10.5, color: 'var(--text-subtle)' }}>alumni {fmt(a.ptsAlumni)}</div>}
+                    {voucherText(a.key) && <div style={{ fontSize: 10.5, fontWeight: 700, color: '#8a5a00' }}>+ {voucherText(a.key)}</div>}
                   </div>
                 </div>
               ))}
@@ -939,9 +987,9 @@ export function ActivitiesHub({ me, role, nav }) {
   const submit = (act) => () => nav.go('submit-activity', { act });
   const sections = [
     { label: 'Visits & fairs', items: [
-      { icon: 'school', title: 'Visit a school', sub: `Pick a school on the map · ${p('visit')}`, to: 'school', go: () => nav.setTab('map') },
-      { icon: 'star', title: 'Fairs & expos', sub: `Staff our stand · ${p('fair')}`, to: 'auto', go: () => nav.go('fairs') },
-      { icon: 'users', title: 'Host an info session', sub: `At your old school or online · ${p('info_session')}`, to: 'auto', go: submit('info_session') },
+      { icon: 'school', act: 'visit', title: 'Visit a school', sub: `Pick a school on the map · ${p('visit')}`, to: 'school', go: () => nav.setTab('map') },
+      { icon: 'star', act: 'fair', title: 'Fairs & expos', sub: `Staff our stand · ${p('fair')}`, to: 'auto', go: () => nav.go('fairs') },
+      { icon: 'users', act: 'info_session', title: 'Host an info session', sub: `At your old school or online · ${p('info_session')}`, to: 'auto', go: submit('info_session') },
       { icon: 'map', title: 'Join a Regional Manager on a trip', sub: `When they visit your region · ${p('rm_trip')}`, to: 'rm', go: submit('rm_trip') },
     ] },
     { label: 'Students & leads', note: `Goes straight to ${regionalManager.name}, your Regional Manager.`, items: [
@@ -952,18 +1000,18 @@ export function ActivitiesHub({ me, role, nav }) {
       { icon: 'pin', title: 'Share insight about your country', sub: `What our team should know · ${p('market_insight')}`, to: 'rm', go: submit('market_insight') },
     ] },
     { label: 'Photos & videos', note: 'Reviewed by marketing. Approval releases your points.', guide: true, items: [
-      { icon: 'camera', title: 'Photos for social media', sub: `5+ photos · ${p('photo_set')}`, to: 'marketing', go: submit('photo_set') },
+      { icon: 'camera', act: 'photo_set', title: 'Photos for social media', sub: `5+ photos · ${p('photo_set')}`, to: 'marketing', go: submit('photo_set') },
       role === 'alumni'
-        ? { icon: 'award', title: 'Answer an interview', sub: `Your Constructor story · ${p('interview')}`, to: 'marketing', go: () => nav.go('interview') }
-        : { icon: 'camera', title: 'Day-in-the-life video', sub: `Once a year · ${p('day_in_life')}`, to: 'marketing', go: () => nav.go('make-video') },
-      { icon: 'zap', title: 'Reel or TikTok', sub: `15–45 seconds · ${p('reel')}`, to: 'marketing', go: submit('reel') },
-      { icon: 'link', title: 'Post about Constructor', sub: `Tag Constructor University Bremen · ${p('social_post')}`, to: 'team', go: submit('social_post') },
-      { icon: 'edit', title: 'Translate a page or brochure', sub: `Into your language · ${p('translation')}`, to: 'marketing', go: submit('translation') },
-      { icon: 'star', title: 'Connect us with a creator', sub: 'When they post about us · +200–1,000 pts', to: 'marketing', go: submit('creator') },
+        ? { icon: 'award', act: 'interview', title: 'Answer an interview', sub: `Your Constructor story · ${p('interview')}`, to: 'marketing', go: () => nav.go('interview') }
+        : { icon: 'camera', act: 'day_in_life', title: 'Day-in-the-life video', sub: `Once a year · ${p('day_in_life')}`, to: 'marketing', go: () => nav.go('make-video') },
+      { icon: 'zap', act: 'reel', title: 'Reel or TikTok', sub: `15–45 seconds · ${p('reel')}`, to: 'marketing', go: submit('reel') },
+      { icon: 'link', act: 'social_post', title: 'Post about Constructor', sub: `Tag Constructor University Bremen · ${p('social_post')}`, to: 'team', go: submit('social_post') },
+      { icon: 'edit', title: 'Translate a page or brochure', sub: `Into your language · ${p('translation')} · points only`, to: 'marketing', go: submit('translation') },
+      { icon: 'star', act: 'creator', title: 'Connect us with a creator', sub: 'When they post about us · +200–1,000 pts', to: 'marketing', go: submit('creator') },
     ] },
     { label: 'On campus', items: [
       ...(role === 'alumni' ? [] : [{ icon: 'home', title: 'Give a campus tour', sub: `For visiting families · ${p('campus_tour')}`, to: 'team', go: submit('campus_tour') }]),
-      { icon: 'user', title: 'Bring a prospect to an open day', sub: `They check in with your code · ${p('bring_prospect')}`, to: 'auto', go: submit('bring_prospect') },
+      { icon: 'user', act: 'bring_prospect', title: 'Bring a prospective student to campus', sub: `Open day or campus tour · +500–1,000 pts`, to: 'auto', go: submit('bring_prospect') },
       { icon: 'mail', title: 'Print brochures', sub: 'Hand out at schools · claim back the cost', to: 'rm', go: () => nav.go('brochures') },
     ] },
   ];
@@ -973,7 +1021,7 @@ export function ActivitiesHub({ me, role, nav }) {
         right={<RoundBtn name="zap" onClick={() => nav.go('earn')} />} />
       <Screen bg="var(--surface-subtle)">
         <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          Everything here helps students discover Constructor University Bremen. Choose an activity — your work goes straight to the right person on our team.
+          Everything here helps students discover Constructor University Bremen. Choose an activity — your work goes straight to the right person on our team. Many come with an Amazon voucher on top of your points.
         </div>
         {sections.map((sec) => (
           <React.Fragment key={sec.label}>
@@ -988,7 +1036,7 @@ export function ActivitiesHub({ me, role, nav }) {
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)', lineHeight: 1.25 }}>{it.title}</span>
                   <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{it.sub}</span>
-                  <span style={{ display: 'inline-block', marginTop: 5 }}><DestChip to={it.to} /></span>
+                  <span style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 5 }}><DestChip to={it.to} />{it.act && <VoucherTag act={it.act} />}</span>
                 </span>
                 {chev}
               </button>

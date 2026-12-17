@@ -5,10 +5,10 @@
 // Supabase backend is configured, every change is mirrored there too (see
 // api.js → points functions); the app never waits on it.
 import React from 'react';
-import { activity, pointsFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel } from '../points.js';
+import { activity, pointsFor, voucherFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel } from '../points.js';
 import { mirrorLedger, mirrorRedemption } from './api.js';
 
-const KEY = 'cconnect.points.v4';
+const KEY = 'cconnect.points.v5';
 const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 const uid = () => (crypto?.randomUUID?.() || 'e' + Date.now() + Math.random().toString(16).slice(2));
 
@@ -29,8 +29,10 @@ export const TRAINING_CODE = 'TRAIN26';
 
 // ---- Seed ledger ------------------------------------------------------------
 // [who, activity, pts, status, date, extra]
+// Seeded vouchers count as already sent, unless marked voucherDue.
 const e = (who, act, pts, status, date, extra = {}) => ({
   id: uid(), who, act, pts, status, date, locked: !!activity(act)?.locked && status === 'approved' && !extra.unlocked,
+  voucher: voucherFor(act), voucherSent: status === 'approved' && !extra.voucherDue,
   ...extra,
 });
 
@@ -50,12 +52,12 @@ function seed() {
         notes: 'Top of her class in maths. Asked about scholarships and housing. Parents are supportive.', consent: true, status: 'contacted' } }),
     e('maria', 'lead_applied', 100, 'approved', '28 Nov', { note: 'Lea K. applied' }),
     e('maria', 'photo_set', 50, 'approved', '29 Nov', { note: 'Campus winter shots' }),
-    e('maria', 'reel', 100, 'approved', '01 Dec', { note: 'Lab tour reel' }),
+    e('maria', 'reel', 100, 'approved', '01 Dec', { note: 'Lab tour reel', voucherDue: true }),
     e('maria', 'streak', 100, 'approved', '01 Dec'),
     e('maria', 'social_post', 30, 'approved', '03 Dec', { note: 'Instagram story' }),
     e('maria', 'add_contact', 10, 'approved', '04 Dec', { note: 'Lincoln HS — Dr. A. Weber' }),
     e('maria', 'social_post', 30, 'approved', '05 Dec', { note: 'LinkedIn post' }),
-    e('maria', 'photo_set', 50, 'approved', '06 Dec', { note: 'Open day' }),
+    e('maria', 'photo_set', 50, 'approved', '06 Dec', { note: 'Open day', voucherDue: true }),
     e('maria', 'info_session', 300, 'declined', '07 Dec', { note: 'Only 2 attendees registered', reason: 'Needs 5+ registered attendees.' }),
     e('maria', 'social_post', 30, 'pending', '09 Dec', { note: 'instagram.com/p/Cx…', verifyBy: 'supervisor', evidence: 'Instagram post · tags @constructor.university' }),
     e('maria', 'visit', 500, 'pending', '10 Dec', { note: 'Lincoln High School', verifyBy: 'school', evidence: 'Awaiting the school’s one-click confirmation (sent 10 Dec)' }),
@@ -97,7 +99,7 @@ function seed() {
       evidence: 'Fair schedule 09:00–16:00 · check-in at 08:52' }),
     e('emre', 'profile', 20, 'approved', '01 Oct'),
     e('emre', 'visit', 500, 'approved', '06 Nov', { note: 'Frankfurt International School' }),
-    e('emre', 'visit', 500, 'approved', '27 Nov', { note: 'Frankfurt International School' }),
+    e('emre', 'visit', 500, 'approved', '27 Nov', { note: 'Frankfurt International School', voucherDue: true }),
     e('emre', 'reel', 100, 'approved', '30 Nov'),
     e('emre', 'lead', 10, 'pending', '12 Dec', { note: 'Leonie Schulz', verifyBy: 'auto', evidence: 'Awaiting the student’s confirmation link',
       lead: { name: 'Leonie Schulz', school: 'Frankfurt International School', country: 'Germany', email: 'leonie.s@web.de', whatsapp: '+49 171 444 9087',
@@ -153,7 +155,11 @@ export function summary(s, who) {
   const trainees = approved.filter((x) => x.act === 'trainee_active').length;
   const outcome = approved.some((x) => x.act === 'lead_enrolled') || trainees >= 3;
   const level = levelFor(lifetime, outcome);
+  const vouchersEarned = approved.reduce((a, x) => a + (x.voucher || 0), 0);
+  const vouchersDue = approved.filter((x) => !x.voucherSent).reduce((a, x) => a + (x.voucher || 0), 0);
+  const vouchersPending = mine.filter((x) => x.status === 'pending').reduce((a, x) => a + (x.voucher || 0), 0);
   return {
+    vouchersEarned, vouchersDue, vouchersPending,
     lifetime, pending, locked: lockedPts, balance: lifetime - lockedPts - spent, spent,
     outcome, level, next: nextLevelInfo(lifetime, outcome), approvedCount: approved.length,
     declinedCount: mine.filter((x) => x.status === 'declined').length,
@@ -192,6 +198,7 @@ export function submitActivity({ who, act, role, note, evidence, pts, autoApprov
     status: approved ? 'approved' : 'pending',
     verifyBy: a.verify, locked: approved && !!a.locked,
     auto: approved, audit: trustedFast,
+    voucher: voucherFor(act), voucherSent: false,
     ...(lead ? { lead: { ...lead, status: 'new' } } : {}),
   };
   set({ ...state, ledger: [...state.ledger, entry] });
@@ -240,9 +247,13 @@ export function redeem(who, rewardId) {
   return red;
 }
 
+// Approved activities whose Amazon voucher hasn't been sent yet.
+export const vouchersDue = (s) => s.ledger.filter((x) => x.status === 'approved' && x.voucher && !x.voucherSent);
+
 export function fulfilAll() {
   const redemptions = state.redemptions.map((r) => (r.status === 'requested' ? { ...r, status: 'fulfilled' } : r));
-  set({ ...state, redemptions });
+  const ledger = state.ledger.map((x) => (x.status === 'approved' && x.voucher && !x.voucherSent ? { ...x, voucherSent: true } : x));
+  set({ ...state, redemptions, ledger });
   redemptions.forEach((r) => mirrorRedemption(r));
 }
 
