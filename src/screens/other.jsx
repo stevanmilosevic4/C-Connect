@@ -4,7 +4,7 @@ import { Button, Card, Badge, StatusPill, Avatar, Chip } from '../ds/index.jsx';
 import { Icon } from '../icons.jsx';
 import { AppBar, RoundBtn, Screen, SectionLabel, StatTile, ListRow, statusPill, pinColor } from '../shell.jsx';
 import { schools, inbox, fairs, school, countries } from '../data.js';
-import { usePoints, summary, queueFor, PEOPLE } from '../lib/points-store.js';
+import { usePoints, summary, queueFor, PEOPLE, leadsOf } from '../lib/points-store.js';
 import { fmt } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
@@ -142,10 +142,22 @@ function PointsBanner({ nav }) {
       <span style={{ flex: 1 }}>
         <span style={{ display: 'block', fontWeight: 900, fontSize: 14.5 }}>Points & rewards</span>
         <span style={{ display: 'block', fontSize: 12, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
-          {esc ? `${esc} escalation${esc > 1 ? 's' : ''} need you` : 'Nothing needs you'} · {rewards} rewards in this month’s batch</span>
+          {esc ? `${esc} item${esc > 1 ? 's' : ''} need you` : 'Nothing needs you'} · {rewards} rewards in this month’s batch</span>
       </span>
       <Icon name="chevronRight" size={18} color="rgba(255,255,255,0.7)" />
     </button>
+  );
+}
+
+// Student referrals with ambassador feedback — straight to the RM.
+function LeadsRow({ nav }) {
+  const s = usePoints();
+  const leads = leadsOf(s);
+  const fresh = leads.filter((x) => x.lead.status === 'new').length;
+  return (
+    <ListRow icon="handshake" iconColor="var(--cu-healthy-green)" title="Student leads"
+      sub={`${fresh} new · ${leads.length} referred by ambassadors`}
+      right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('rm-leads')} />
   );
 }
 
@@ -159,6 +171,7 @@ export function RMInbox({ me, nav }) {
         right={<RoundBtn name="bell" badge onClick={() => nav.go('notifications')} />} />
       <Screen bg="var(--surface-subtle)">
         <PointsBanner nav={nav} />
+        <LeadsRow nav={nav} />
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
           <Chip active={country === 'All'} onClick={() => setCountry('All')}>All countries</Chip>
           {countries.map((c) => (

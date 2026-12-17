@@ -15,9 +15,9 @@ import {
 import {
   usePoints, summary, historyOf, leaderboard, queueFor, submitActivity, reviewEntry, escalateEntry,
   canRedeem, redeem, fulfilAll, cancelRedemption, setSetting, checkInCode, resetPoints,
-  PEOPLE, FAIR_CODES, TRAINING_CODE,
+  PEOPLE, FAIR_CODES, TRAINING_CODE, leadsOf, updateLead,
 } from '../lib/points-store.js';
-import { fairs } from '../data.js';
+import { fairs, regionalManager } from '../data.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
 const levelName = (k) => LEVELS.find((l) => l.key === k)?.name || k;
@@ -195,9 +195,8 @@ export function PointsHub({ me, nav }) {
 export function EarnCatalog({ me, role, nav }) {
   const sm = useMyPoints(me.who);
   const [open, setOpen] = React.useState(null);
-  const tabFor = { map: 'map', fairs: 'fairs' };
   const start = (a) => {
-    if (tabFor[a.screen]) return nav.setTab(tabFor[a.screen]);
+    if (a.screen === 'map') return nav.setTab('map');
     if (a.screen) return nav.go(a.screen);
     return nav.go('submit-activity', { act: a.key });
   };
@@ -574,7 +573,7 @@ export function FairCheckIn({ me, role, nav, params }) {
   const [code, setCode] = React.useState('');
   const [err, setErr] = React.useState(null);
   const [done, setDone] = React.useState(null);
-  if (done) return <Done nav={nav} to="fairs" title={`+${fmt(done.pts)} points`} body={`Checked in at ${f.name}. Verified automatically — no review needed.`} />;
+  if (done) return <Done nav={nav} to="activities" title={`+${fmt(done.pts)} points`} body={`Checked in at ${f.name}. Verified automatically — no review needed.`} />;
   const submit = () => {
     setErr(null);
     try { setDone(checkInCode(me.who, 'fair', code, FAIR_CODES[f.id], role, f.name)); } catch (e) { setErr(e.message); }
@@ -661,9 +660,10 @@ export function TrainHub({ me, nav }) {
 
 // ============ SUPERVISOR REVIEW QUEUE ============
 // Used by student assistants (tab root) and Builder+ peer reviewers (pushed).
-export function ReviewQueue({ me, nav, root = false, peer = false }) {
+export function ReviewQueue({ me, nav, root = false, peer = false, verifier = 'supervisor' }) {
   const s = usePoints();
-  const items = queueFor(s, 'supervisor').filter((x) => !peer || x.who !== me.who);
+  const mkt = verifier === 'marketing';
+  const items = queueFor(s, verifier).filter((x) => !peer || x.who !== me.who);
   const autoToday = s.ledger.filter((x) => x.auto && x.status === 'approved').length + 14;
   const [reason, setReason] = React.useState({});
   const reviewer = me.name;
@@ -674,9 +674,18 @@ export function ReviewQueue({ me, nav, root = false, peer = false }) {
   const trusted = items.filter((x) => PEOPLE[x.who]?.trusted && x.pts <= 100);
   return (
     <>
-      <AppBar left={root ? null : <RoundBtn name="chevronLeft" onClick={nav.back} />} title={peer ? 'Review peers' : 'Review queue'}
-        subtitle={`${items.length} waiting · ${autoToday} auto-verified this week`} />
+      <AppBar left={root ? null : <RoundBtn name="chevronLeft" onClick={nav.back} />}
+        title={mkt ? 'Content review' : peer ? 'Review peers' : 'Review queue'}
+        subtitle={mkt ? `${items.length} waiting · photos, videos, reels` : `${items.length} waiting · ${autoToday} auto-verified this week`} />
       <Screen bg="var(--surface-subtle)">
+        {mkt ? (
+          <Card style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderLeft: '3px solid var(--cu-mobility-blue)' }}>
+            <Icon name="camera" size={18} color="var(--cu-mobility-blue)" />
+            <div style={{ fontSize: 12.5, color: 'var(--text-body)', lineHeight: 1.45 }}>
+              Approve what follows the guidelines and is good enough to publish. Approval releases the ambassador’s points; declining with a short reason helps them improve.
+            </div>
+          </Card>
+        ) : (
         <Card style={{ display: 'flex', gap: 10, alignItems: 'flex-start', borderLeft: '3px solid var(--cu-healthy-green)' }}>
           <Icon name="zap" size={18} color="var(--cu-healthy-green)" />
           <div style={{ fontSize: 12.5, color: 'var(--text-body)', lineHeight: 1.45 }}>
@@ -684,7 +693,8 @@ export function ReviewQueue({ me, nav, root = false, peer = false }) {
             {peer && ' You earn +5 per review. You never see your own or your trainees’ work.'}
           </div>
         </Card>
-        {trusted.length > 1 && (
+        )}
+        {!mkt && trusted.length > 1 && (
           <Button variant="secondary" size="md" block style={{ flex: 'none' }} iconLeft={<Icon name="shield" size={17} />}
             onClick={() => trusted.forEach((x) => act(x, 'approved'))}>Approve {trusted.length} from trusted ambassadors</Button>
         )}
@@ -715,7 +725,7 @@ export function ReviewQueue({ me, nav, root = false, peer = false }) {
                 onChange={(e) => setReason({ ...reason, [x.id]: e.target.value })} style={{ fontSize: 13, height: 40 }} />
               <div style={{ display: 'flex', gap: 8 }}>
                 <Button variant="danger-outline" size="sm" block onClick={() => act(x, 'declined')}>Decline</Button>
-                {!peer && <Button variant="secondary" size="sm" block iconLeft={<Icon name="flag" size={14} />} onClick={() => escalateEntry(x.id)}>To RM</Button>}
+                {!peer && !mkt && <Button variant="secondary" size="sm" block iconLeft={<Icon name="flag" size={14} />} onClick={() => escalateEntry(x.id)}>To RM</Button>}
                 <Button variant="primary" size="sm" block iconRight={<Icon name="check" size={15} />} onClick={() => act(x, 'approved')}>Approve</Button>
               </div>
             </Card>
@@ -727,7 +737,22 @@ export function ReviewQueue({ me, nav, root = false, peer = false }) {
 }
 
 // ============ ASSISTANT — PROFILE / HOW IT WORKS ============
-export function AssistantProfile({ me, nav, onSignOut }) {
+const JOBS = {
+  assistant: [
+    <>Check the <strong style={{ fontWeight: 700 }}>Review queue</strong> once a day — usually 5 minutes.</>,
+    'Approve, decline with a reason, or send to the Regional Manager if unsure or over 500 points.',
+    'Run ambassador trainings and nudge your WhatsApp group with new activities.',
+    'Never review a friend’s, a trainee’s or your own submission.',
+  ],
+  marketing: [
+    <>Check <strong style={{ fontWeight: 700 }}>Content review</strong> a few times a week.</>,
+    'Approve photos and videos you would publish — approval releases the points.',
+    'Decline with a short reason so ambassadors learn what works.',
+    'Keep the video and photo guidelines up to date.',
+  ],
+};
+
+export function AssistantProfile({ me, nav, onSignOut, kind = 'assistant' }) {
   return (
     <>
       <AppBar title="Profile" />
@@ -739,14 +764,11 @@ export function AssistantProfile({ me, nav, onSignOut }) {
             <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{me.role} · {me.region}</div>
           </div>
         </Card>
-        <SectionLabel>Your job in the points system</SectionLabel>
+        <SectionLabel>Your role</SectionLabel>
         <Card style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, color: 'var(--text-body)', lineHeight: 1.5 }}>
-          <div>• Check the <strong style={{ fontWeight: 700 }}>Review queue</strong> once a day — usually 5 minutes.</div>
-          <div>• Approve, decline with a reason, or send to the Regional Manager if unsure or over 500 points.</div>
-          <div>• Run ambassador trainings and nudge your WhatsApp group with new activities.</div>
-          <div>• Never review a friend’s, a trainee’s or your own submission.</div>
+          {JOBS[kind].map((j, i) => <div key={i}>• {j}</div>)}
         </Card>
-        <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager" sub="Message or email them" right={chev} onClick={() => nav.go('contact-rm')} />
+        {kind === 'assistant' && <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager" sub="Message or email them" right={chev} onClick={() => nav.go('contact-rm')} />}
         <ListRow icon="settings" iconColor="var(--neutral-600)" title="Settings & notifications" right={chev} onClick={() => nav.go('settings')} />
         <ListRow icon="logout" iconColor="var(--cu-diversity-red)" title="Sign out" onClick={onSignOut} />
       </Screen>
@@ -889,6 +911,169 @@ export function PointsAdmin({ nav }) {
             <Button variant="ghost" size="sm" style={{ flex: 'none' }} onClick={resetPoints}>Reset demo points data</Button>
           </>
         )}
+      </Screen>
+    </>
+  );
+}
+
+// ============ ACTIVITIES (tab) ============
+// Everything an ambassador can do, grouped, with where it goes.
+const DEST = {
+  rm: { label: 'Regional Manager', color: 'var(--cu-diversity-red)' },
+  marketing: { label: 'Marketing', color: 'var(--cu-navy)' },
+  school: { label: 'School confirms', color: 'var(--cu-mobility-blue)' },
+  auto: { label: 'Automatic', color: 'var(--cu-healthy-green)' },
+  team: { label: 'Recruitment team', color: 'var(--cu-confident-blue)' },
+};
+function DestChip({ to }) {
+  const d = DEST[to];
+  return (
+    <span style={{ fontSize: 10.5, fontWeight: 700, color: d.color, border: '1px solid var(--border-subtle)', background: 'var(--surface-subtle)',
+      padding: '2px 7px', borderRadius: 999, whiteSpace: 'nowrap', flex: 'none' }}>{d.label}</span>
+  );
+}
+
+export function ActivitiesHub({ me, role, nav }) {
+  const sm = useMyPoints(me.who);
+  const p = (k) => `+${fmt(pointsFor(k, role))} pts`;
+  const submit = (act) => () => nav.go('submit-activity', { act });
+  const sections = [
+    { label: 'Visits & fairs', items: [
+      { icon: 'school', title: 'Visit a school', sub: `Pick a school on the map · ${p('visit')}`, to: 'school', go: () => nav.setTab('map') },
+      { icon: 'star', title: 'Fairs & expos', sub: `Staff our stand · ${p('fair')}`, to: 'auto', go: () => nav.go('fairs') },
+      { icon: 'users', title: 'Host an info session', sub: `At your old school or online · ${p('info_session')}`, to: 'auto', go: submit('info_session') },
+      { icon: 'map', title: 'Join a Regional Manager on a trip', sub: `When they visit your region · ${p('rm_trip')}`, to: 'rm', go: submit('rm_trip') },
+    ] },
+    { label: 'Students & leads', note: `Goes straight to ${regionalManager.name}, your Regional Manager.`, items: [
+      { icon: 'handshake', title: 'Refer a student', sub: 'Share their interest · up to +2,000 pts', to: 'rm', go: () => nav.go('refer-student') },
+      { icon: 'edit', title: 'Sign-up sheet', sub: 'Collect interest at a visit · +5 per student', to: 'rm', go: () => nav.go('signup-sheet') },
+      { icon: 'mail', title: 'Add a school or counselor', sub: `Official contact emails · ${p('add_school')}`, to: 'rm', go: submit('add_school') },
+      { icon: 'phone', title: 'Talk to a prospective student', sub: `Answer their questions · ${p('prospect_chat')}`, to: 'rm', go: submit('prospect_chat') },
+      { icon: 'pin', title: 'Share insight about your country', sub: `What our team should know · ${p('market_insight')}`, to: 'rm', go: submit('market_insight') },
+    ] },
+    { label: 'Photos & videos', note: 'Reviewed by marketing. Approval releases your points.', guide: true, items: [
+      { icon: 'camera', title: 'Photos for social media', sub: `5+ photos · ${p('photo_set')}`, to: 'marketing', go: submit('photo_set') },
+      role === 'alumni'
+        ? { icon: 'award', title: 'Answer an interview', sub: `Your Constructor story · ${p('interview')}`, to: 'marketing', go: () => nav.go('interview') }
+        : { icon: 'camera', title: 'Day-in-the-life video', sub: `Once a year · ${p('day_in_life')}`, to: 'marketing', go: () => nav.go('make-video') },
+      { icon: 'zap', title: 'Reel or TikTok', sub: `15–45 seconds · ${p('reel')}`, to: 'marketing', go: submit('reel') },
+      { icon: 'link', title: 'Post about Constructor', sub: `Tag Constructor University Bremen · ${p('social_post')}`, to: 'team', go: submit('social_post') },
+      { icon: 'edit', title: 'Translate a page or brochure', sub: `Into your language · ${p('translation')}`, to: 'marketing', go: submit('translation') },
+      { icon: 'star', title: 'Connect us with a creator', sub: 'When they post about us · +200–1,000 pts', to: 'marketing', go: submit('creator') },
+    ] },
+    { label: 'On campus', items: [
+      ...(role === 'alumni' ? [] : [{ icon: 'home', title: 'Give a campus tour', sub: `For visiting families · ${p('campus_tour')}`, to: 'team', go: submit('campus_tour') }]),
+      { icon: 'user', title: 'Bring a prospect to an open day', sub: `They check in with your code · ${p('bring_prospect')}`, to: 'auto', go: submit('bring_prospect') },
+      { icon: 'mail', title: 'Print brochures', sub: 'Hand out at schools · claim back the cost', to: 'rm', go: () => nav.go('brochures') },
+    ] },
+  ];
+  return (
+    <>
+      <AppBar title="Activities" subtitle={`Ways to help — and earn · ${fmt(sm.balance)} pts`}
+        right={<RoundBtn name="zap" onClick={() => nav.go('earn')} />} />
+      <Screen bg="var(--surface-subtle)">
+        <div style={{ fontSize: 13.5, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+          Everything here helps students discover Constructor University Bremen. Choose an activity — your work goes straight to the right person on our team.
+        </div>
+        {sections.map((sec) => (
+          <React.Fragment key={sec.label}>
+            <SectionLabel action={sec.guide ? <button onClick={() => nav.go('guidelines')} style={{ background: 'none', border: 'none', cursor: 'pointer',
+              color: 'var(--cu-mobility-blue)', fontWeight: 600, fontSize: 12.5, padding: 0 }}>Guidelines</button> : null}>{sec.label}</SectionLabel>
+            {sec.note && <div style={{ fontSize: 12, color: 'var(--text-subtle)', marginTop: -6 }}>{sec.note}</div>}
+            {sec.items.map((it) => (
+              <button key={it.title} onClick={it.go} style={{ width: '100%', textAlign: 'left', background: '#fff', cursor: 'pointer', flex: 'none',
+                border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '11px 12px', display: 'flex', alignItems: 'center', gap: 11 }}>
+                <span style={{ width: 38, height: 38, borderRadius: 10, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'var(--surface-subtle)', color: DEST[it.to].color }}><Icon name={it.icon} size={20} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5, color: 'var(--text-strong)', lineHeight: 1.25 }}>{it.title}</span>
+                  <span style={{ display: 'block', fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{it.sub}</span>
+                  <span style={{ display: 'inline-block', marginTop: 5 }}><DestChip to={it.to} /></span>
+                </span>
+                {chev}
+              </button>
+            ))}
+          </React.Fragment>
+        ))}
+        <SectionLabel>Train & mentor</SectionLabel>
+        <ListRow icon="users" iconColor={sm.level === 'constructor' ? 'var(--cu-healthy-green)' : 'var(--neutral-400)'} title="Train new ambassadors"
+          sub={sm.level === 'constructor' ? '+150 per session · +100 per activated trainee' : 'Unlocks at Constructor'}
+          right={sm.level === 'constructor' ? chev : <Icon name="lock" size={17} color="var(--neutral-400)" />} onClick={() => nav.go('train')} />
+        <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
+          Have another idea? Message your Regional Manager — if it helps recruitment, we’ll add it.
+        </div>
+      </Screen>
+    </>
+  );
+}
+
+// ============ CONTENT GUIDELINES (ambassadors + marketing) ============
+export function GuidelinesScreen({ nav, root = false }) {
+  return (
+    <>
+      <AppBar left={root ? null : <RoundBtn name="chevronLeft" onClick={nav.back} />} title="Guidelines" subtitle="Photos & videos for Constructor University Bremen" />
+      <Screen bg="var(--surface-subtle)">
+        <ContentGuidelines kind="video" />
+        <ContentGuidelines kind="photo" />
+        <div style={{ fontSize: 12, color: 'var(--text-subtle)', textAlign: 'center', lineHeight: 1.45 }}>
+          Questions about content? Ask your Regional Manager — they’ll check with marketing.
+        </div>
+      </Screen>
+    </>
+  );
+}
+
+// ============ RM — STUDENT LEADS (referrals with feedback) ============
+export function RMLeads({ nav }) {
+  const s = usePoints();
+  const [f, setF] = React.useState('new');
+  const all = leadsOf(s);
+  const list = all.filter((x) => f === 'all' || (f === 'new' ? x.lead.status === 'new' : x.lead.status !== 'new'));
+  const newCount = all.filter((x) => x.lead.status === 'new').length;
+  const heat = { 'Very interested': 'var(--cu-healthy-green)', 'Somewhat interested': 'var(--cu-shiny-yellow)', 'Just curious': 'var(--neutral-400)' };
+  return (
+    <>
+      <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Student leads" subtitle={`Referred by ambassadors · ${newCount} new`} />
+      <Screen bg="var(--surface-subtle)">
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 'none' }}>
+          {[['new', 'New'], ['contacted', 'Contacted'], ['all', 'All']].map(([k, l]) => (
+            <Chip key={k} active={f === k} onClick={() => setF(k)}>{l}</Chip>
+          ))}
+        </div>
+        {list.length === 0 && <Card style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>No leads here.</Card>}
+        {list.map((x) => {
+          const l = x.lead;
+          const wa = (l.whatsapp || '').replace(/[^\d]/g, '');
+          return (
+            <Card key={x.id} elevation="raised" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <Avatar name={l.name} size={38} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 900, fontSize: 15, color: 'var(--cu-navy)' }}>{l.name}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>{l.school}{l.country ? ` · ${l.country}` : ''}</div>
+                </div>
+                {l.interest && <span style={{ fontSize: 11, fontWeight: 700, color: '#fff', background: heat[l.interest] || 'var(--neutral-400)',
+                  padding: '3px 8px', borderRadius: 999, whiteSpace: 'nowrap' }}>{l.interest}</span>}
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--text-body)' }}>
+                {[l.level, l.programme, l.intake].filter(Boolean).join(' · ')}
+              </div>
+              {l.notes && <div style={{ fontSize: 13, color: 'var(--text-body)', fontStyle: 'italic', background: 'var(--surface-subtle)',
+                padding: '8px 10px', borderRadius: 8, lineHeight: 1.45 }}>“{l.notes}”</div>}
+              <div style={{ fontSize: 12, color: 'var(--text-subtle)' }}>
+                Referred by {PEOPLE[x.who]?.name} · {x.date} · {x.status === 'approved' ? 'confirmed interest ✓' : 'awaiting the student’s confirmation'}
+                {l.consent ? ' · agreed to be contacted' : ''}
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                {l.email && <Button as="a" href={`mailto:${l.email}`} variant="secondary" size="sm" block iconLeft={<Icon name="mail" size={14} />}>Email</Button>}
+                {wa && <Button as="a" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" variant="secondary" size="sm" block iconLeft={<Icon name="phone" size={14} />}>WhatsApp</Button>}
+                {l.status === 'new'
+                  ? <Button variant="primary" size="sm" block iconRight={<Icon name="check" size={15} />} onClick={() => updateLead(x.id, { status: 'contacted' })}>Contacted</Button>
+                  : <Button variant="ghost" size="sm" block onClick={() => updateLead(x.id, { status: 'new' })}>Mark new</Button>}
+              </div>
+            </Card>
+          );
+        })}
       </Screen>
     </>
   );

@@ -16,7 +16,7 @@ export const TABS = {
   student: [
     { key: 'home', label: 'Home', icon: 'home' },
     { key: 'map', label: 'Map', icon: 'map' },
-    { key: 'fairs', label: 'Fairs', icon: 'star' },
+    { key: 'activities', label: 'Activities', icon: 'zap' },
     { key: 'status', label: 'Points', icon: 'award' },
     { key: 'profile', label: 'Profile', icon: 'user' },
   ],
@@ -29,6 +29,11 @@ export const TABS = {
   assistant: [
     { key: 'queue', label: 'Review', icon: 'shield' },
     { key: 'board', label: 'Leaderboard', icon: 'trophy' },
+    { key: 'profile', label: 'Profile', icon: 'user' },
+  ],
+  marketing: [
+    { key: 'review', label: 'Review', icon: 'camera' },
+    { key: 'guidelines', label: 'Guidelines', icon: 'list' },
     { key: 'profile', label: 'Profile', icon: 'user' },
   ],
   rm: [
@@ -85,6 +90,9 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       'train': () => <PT.TrainHub me={me} nav={nav} />,
       'review-queue': () => <PT.ReviewQueue me={me} nav={nav} peer />,
       'points-admin': () => <PT.PointsAdmin nav={nav} />,
+      'fairs': () => <ST.Fairs role={role} nav={nav} me={me} pushed />,
+      'guidelines': () => <PT.GuidelinesScreen nav={nav} />,
+      'rm-leads': () => <PT.RMLeads nav={nav} />,
       // parent
       'add-refer': () => <PA.AddRefer nav={nav} params={params} />,
       // rm
@@ -112,6 +120,13 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       profile: () => <PT.AssistantProfile me={me} nav={nav} onSignOut={onSignOut} />,
     }[tab]();
   }
+  if (role === 'marketing') {
+    return {
+      review: () => <PT.ReviewQueue me={me} nav={nav} root verifier="marketing" />,
+      guidelines: () => <PT.GuidelinesScreen nav={nav} root />,
+      profile: () => <PT.AssistantProfile me={me} nav={nav} onSignOut={onSignOut} kind="marketing" />,
+    }[tab]();
+  }
   if (role === 'rm') {
     return {
       inbox: () => <RM.RMInbox me={me} nav={nav} />,
@@ -125,7 +140,7 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
   return {
     home: () => <ST.Dashboard me={me} nav={nav} role={role} />,
     map: () => <ST.MapScreen nav={nav} role={role} countries={countries} />,
-    fairs: () => <ST.Fairs role={role} nav={nav} me={me} />,
+    activities: () => <PT.ActivitiesHub me={me} role={role} nav={nav} />,
     status: () => <PT.PointsHub me={me} nav={nav} />,
     profile: () => <ST.Profile me={me} nav={nav} onSignOut={onSignOut} />,
   }[tab]();
@@ -138,6 +153,7 @@ export function RoleSelect({ onPick }) {
     { key: 'alumni', label: 'Alumni Ambassador', icon: 'award', sub: 'Open doors through your network' },
     { key: 'parent', label: 'Parent Ambassador', icon: 'users', sub: 'Help Constructor grow — no targets' },
     { key: 'assistant', label: 'Student Assistant', icon: 'shield', sub: 'Review submissions, train ambassadors' },
+    { key: 'marketing', label: 'Marketing Team', icon: 'camera', sub: 'Review photos and videos' },
     { key: 'rm', label: 'Recruitment Team', icon: 'target', sub: 'Approve, post fairs, manage schools' },
   ];
   return (

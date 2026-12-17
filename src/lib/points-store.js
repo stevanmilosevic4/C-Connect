@@ -8,7 +8,7 @@ import React from 'react';
 import { activity, pointsFor, levelFor, nextLevelInfo, REWARD_CATALOG, meetsLevel } from '../points.js';
 import { mirrorLedger, mirrorRedemption } from './api.js';
 
-const KEY = 'cconnect.points.v3';
+const KEY = 'cconnect.points.v4';
 const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
 const uid = () => (crypto?.randomUUID?.() || 'e' + Date.now() + Math.random().toString(16).slice(2));
 
@@ -44,7 +44,10 @@ function seed() {
     e('maria', 'fair', 500, 'approved', '08 Nov', { note: 'Bremen Study Fair' }),
     e('maria', 'visit', 500, 'approved', '20 Nov', { note: 'Leibniz Gymnasium' }),
     e('maria', 'add_school', 20, 'approved', '22 Nov', { note: 'Humboldt Schule', unlocked: false }),
-    e('maria', 'lead', 10, 'approved', '23 Nov', { note: 'Lea K. — confirmed interest', unlocked: true }),
+    e('maria', 'lead', 10, 'approved', '23 Nov', { note: 'Lea Klein — confirmed interest', unlocked: true,
+      lead: { name: 'Lea Klein', school: 'Leibniz Gymnasium', country: 'Germany', email: 'lea.klein@mail.de', whatsapp: '+49 160 555 0142',
+        level: 'Bachelor', programme: 'Computer Science & AI', interest: 'Very interested', intake: 'Fall 2027',
+        notes: 'Top of her class in maths. Asked about scholarships and housing. Parents are supportive.', consent: true, status: 'contacted' } }),
     e('maria', 'lead_applied', 100, 'approved', '28 Nov', { note: 'Lea K. applied' }),
     e('maria', 'photo_set', 50, 'approved', '29 Nov', { note: 'Campus winter shots' }),
     e('maria', 'reel', 100, 'approved', '01 Dec', { note: 'Lab tour reel' }),
@@ -78,6 +81,10 @@ function seed() {
     e('anna', 'visit', 500, 'pending', '01 Dec', { note: 'Gymnasium West', verifyBy: 'supervisor',
       evidence: 'School did not reply in 7 days · 3 photos + report attached', flag: 'School silent' }),
     e('anna', 'add_school', 20, 'approved', '05 Dec', { note: 'Kraków Gymnasium' }),
+    e('anna', 'lead', 10, 'pending', '11 Dec', { note: 'Piotr Nowak', verifyBy: 'auto', evidence: 'Awaiting the student’s confirmation link',
+      lead: { name: 'Piotr Nowak', school: 'Kraków Gymnasium', country: 'Poland', email: 'piotr.nowak@poczta.pl', whatsapp: '+48 601 222 333',
+        level: 'Bachelor', programme: 'Engineering & Robotics', interest: 'Very interested', intake: 'Fall 2027',
+        notes: 'Builds robots in his school club. Worried about tuition — please mention scholarships.', consent: true, status: 'new' } }),
     e('lukas', 'profile', 20, 'approved', '15 Oct'),
     e('lukas', 'visit', 500, 'approved', '12 Nov', { note: 'Mozart Gymnasium' }),
     e('lukas', 'fair', 500, 'approved', '22 Nov', { note: 'Vienna BeSt' }),
@@ -92,10 +99,17 @@ function seed() {
     e('emre', 'visit', 500, 'approved', '06 Nov', { note: 'Frankfurt International School' }),
     e('emre', 'visit', 500, 'approved', '27 Nov', { note: 'Frankfurt International School' }),
     e('emre', 'reel', 100, 'approved', '30 Nov'),
+    e('emre', 'lead', 10, 'pending', '12 Dec', { note: 'Leonie Schulz', verifyBy: 'auto', evidence: 'Awaiting the student’s confirmation link',
+      lead: { name: 'Leonie Schulz', school: 'Frankfurt International School', country: 'Germany', email: 'leonie.s@web.de', whatsapp: '+49 171 444 9087',
+        level: 'Bachelor', programme: 'Business, Economics & Management', interest: 'Somewhat interested', intake: 'Fall 2028',
+        notes: 'Year 11, comparing Germany and the Netherlands. Would like to visit campus.', consent: true, status: 'new' } }),
+    e('emre', 'day_in_life', 250, 'pending', '13 Dec', { note: 'day-in-the-life-emre.mp4', verifyBy: 'marketing', evidence: '74 s · vertical · 1080p' }),
     e('emre', 'social_post', 30, 'pending', '10 Dec', { note: 'tiktok.com/@emre…', verifyBy: 'supervisor',
       evidence: 'TikTok · 6.2k views · tags Constructor University Bremen' }),
     e('chloe', 'profile', 20, 'approved', '20 Nov'),
     e('chloe', 'photo_set', 50, 'pending', '09 Dec', { note: 'Paris info evening', verifyBy: 'marketing', evidence: '7 photos' }),
+    e('maria', 'reel', 100, 'pending', '14 Dec', { note: 'Winter on campus reel', verifyBy: 'marketing', evidence: '32 s · 9:16 · original audio' }),
+    e('anna', 'market_insight', 50, 'pending', '10 Dec', { note: 'Polish schools apply by May; most choose Warsaw or Kraków. Matura results come in July — offers must allow for that.', verifyBy: 'rm' }),
   ];
   const redemptions = [
     { id: uid(), who: 'maria', reward: 'gc25', pts: 250, status: 'fulfilled', date: '15 Nov' },
@@ -161,9 +175,12 @@ export function leaderboard(s) {
 export const queueFor = (s, verifier) => s.ledger.filter((x) => x.status === 'pending' && (
   verifier === 'rm' ? x.verifyBy === 'rm' || x.escalated : x.verifyBy === verifier && !x.escalated));
 
+// Student referrals with the ambassador's feedback — go straight to the RM.
+export const leadsOf = (s) => s.ledger.filter((x) => x.act === 'lead' && x.lead).slice().reverse();
+
 // ---- Actions -----------------------------------------------------------------
 // Submit an activity. Auto-verified items with a valid code are approved at once.
-export function submitActivity({ who, act, role, note, evidence, pts, autoApprove = false }) {
+export function submitActivity({ who, act, role, note, evidence, pts, autoApprove = false, lead }) {
   const a = activity(act);
   const value = pts ?? pointsFor(act, role);
   const person = PEOPLE[who];
@@ -175,6 +192,7 @@ export function submitActivity({ who, act, role, note, evidence, pts, autoApprov
     status: approved ? 'approved' : 'pending',
     verifyBy: a.verify, locked: approved && !!a.locked,
     auto: approved, audit: trustedFast,
+    ...(lead ? { lead: { ...lead, status: 'new' } } : {}),
   };
   set({ ...state, ledger: [...state.ledger, entry] });
   mirrorLedger(entry);
@@ -239,4 +257,8 @@ export function checkInCode(who, act, code, expected, role, note) {
   const dup = state.ledger.some((x) => x.who === who && x.act === act && x.note === note && x.status !== 'declined');
   if (dup) throw new Error('You’ve already checked in here.');
   return submitActivity({ who, act, role, note, evidence: `Check-in code ${expected}`, autoApprove: true });
+}
+
+export function updateLead(id, patch) {
+  set({ ...state, ledger: state.ledger.map((x) => (x.id === id && x.lead ? { ...x, lead: { ...x.lead, ...patch } } : x)) });
 }

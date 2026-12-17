@@ -7,7 +7,7 @@
 > Tags: **[Decided]** settled · **[Idea]** proposed, not final · **[Open]** needs a decision ·
 > _In app_ / _Partly in app_ / _Not yet_ = where the current demo stands.
 >
-> _Last updated: 2026-12-11 (points system built — full spec in [POINTS.md](POINTS.md))._
+> _Last updated: 2026-12-17 (Activities tab, referrals with feedback, Marketing review — see [POINTS.md](POINTS.md))._
 
 ---
 
@@ -85,6 +85,12 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **[Decided]** **Marketing writes guidelines for videos and photos** (draft in app, marketing to finalise).
 - **[Decided]** Points are for **students and alumni only** — not parents.
 - **[Decided]** **Constructor-level ambassadors train new ambassadors** and earn (+150 per session, +100 per trainee who completes a first activity).
+
+**[Decided 2026-12-17] Activities tab** — one tab listing everything students and alumni can do, each showing its points and who receives it:
+- Photos for social media, videos, reels → **Marketing** reviews them in-app.
+- Refer a student **with feedback** (interest, programme area, start date, notes, consent) → straight to the **Regional Manager**'s Student leads.
+- New: talk to a prospective/admitted student · give a campus tour · share insight about your country.
+- Fairs moved inside Activities (tab bar stays at 5).
 
 <a id="5-email"></a>
 ## 5. School-visit email flow

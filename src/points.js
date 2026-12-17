@@ -40,6 +40,7 @@ export const ACTIVITY_GROUPS = [
   { key: 'start', label: 'Get started' },
   { key: 'visits', label: 'Visits & fairs' },
   { key: 'leads', label: 'Schools & leads' },
+  { key: 'help', label: 'Help prospective students' },
   { key: 'content', label: 'Content' },
   { key: 'mentor', label: 'Train & mentor (Constructor level)' },
   { key: 'bonus', label: 'Bonuses' },
@@ -90,6 +91,17 @@ export const ACTIVITIES = [
     cap: 'Per lead', screen: 'signup-sheet', proof: null,
     desc: 'Each student on your sheet who confirms interest by link.' },
 
+  // --- Help prospective students (goes to the Regional Manager) ---
+  { key: 'prospect_chat', group: 'help', label: 'Talk to a prospective or admitted student', pts: 50, verify: 'rm',
+    cap: 'Per conversation', proof: 'note',
+    desc: 'A call or chat to answer their questions about studying at Constructor University Bremen — life in Bremen, classes, housing, visas.' },
+  { key: 'campus_tour', group: 'help', label: 'Give a campus tour', pts: 150, verify: 'supervisor',
+    cap: 'Per tour', proof: 'note', roles: ['student'],
+    desc: 'Show visiting students and families around campus. Arranged with the recruitment team.' },
+  { key: 'market_insight', group: 'help', label: 'Share insight about your country', pts: 50, verify: 'rm',
+    cap: 'Per report', proof: 'note',
+    desc: 'How the school system works, application deadlines, where students usually apply, scholarships — what our team should know.' },
+
   // --- Content (marketing reviews it anyway) ---
   { key: 'day_in_life', group: 'content', label: 'Day-in-the-life video', pts: 250, verify: 'marketing',
     cap: 'Once a year', screen: 'make-video', proof: 'file', guide: 'video', roles: ['student'], desc: '60–90 seconds, real and natural.' },
@@ -97,7 +109,7 @@ export const ACTIVITIES = [
     cap: 'Once', screen: 'interview', proof: 'file', roles: ['alumni'], desc: '20 written questions + headshot.' },
   { key: 'reel', group: 'content', label: 'Short reel / TikTok', pts: 100, verify: 'marketing',
     cap: 'Per reel', proof: 'file', guide: 'video', desc: 'Vertical, 15–45 seconds, usable on our channels.' },
-  { key: 'photo_set', group: 'content', label: 'Photo set (5+ usable photos)', pts: 50, verify: 'marketing',
+  { key: 'photo_set', group: 'content', label: 'Photos for social media (5+)', pts: 50, verify: 'marketing',
     cap: 'Per set', proof: 'file', guide: 'photo', desc: 'Campus life, events or a visit — consent from people shown.' },
   { key: 'social_post', group: 'content', label: 'Public post tagging Constructor', pts: 30, verify: 'supervisor',
     cap: 'Per post', proof: 'link', desc: 'Paste the link. Must tag Constructor University Bremen.' },
