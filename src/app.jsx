@@ -8,6 +8,7 @@ import * as ST from './screens/student.jsx';
 import * as PA from './screens/other.jsx';
 import * as CO from './screens/common.jsx';
 import * as RES from './screens/resources.jsx';
+import * as PT from './screens/points.jsx';
 const RM = PA; // RM screens live alongside parent screens in other.jsx
 
 // tab config per role
@@ -16,13 +17,18 @@ export const TABS = {
     { key: 'home', label: 'Home', icon: 'home' },
     { key: 'map', label: 'Map', icon: 'map' },
     { key: 'fairs', label: 'Fairs', icon: 'star' },
-    { key: 'status', label: 'Status', icon: 'award' },
+    { key: 'status', label: 'Points', icon: 'award' },
     { key: 'profile', label: 'Profile', icon: 'user' },
   ],
   parent: [
     { key: 'home', label: 'Home', icon: 'home' },
     { key: 'map', label: 'Map', icon: 'map' },
     { key: 'contacts', label: 'Contacts', icon: 'school' },
+    { key: 'profile', label: 'Profile', icon: 'user' },
+  ],
+  assistant: [
+    { key: 'queue', label: 'Review', icon: 'shield' },
+    { key: 'board', label: 'Leaderboard', icon: 'trophy' },
     { key: 'profile', label: 'Profile', icon: 'user' },
   ],
   rm: [
@@ -60,8 +66,8 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       'req-dates': () => <ST.ReqDates nav={nav} params={params} />,
       'req-email': () => <ST.ReqEmail nav={nav} params={params} />,
       'req-sent': () => <ST.ReqSent nav={nav} params={params} />,
-      'log-visit': () => <ST.LogVisit nav={nav} params={params} role={role} />,
-      'refer-student': () => <ST.ReferStudent nav={nav} />,
+      'log-visit': () => <ST.LogVisit nav={nav} params={params} role={role} me={me} />,
+      'refer-student': () => <ST.ReferStudent nav={nav} me={me} />,
       'batch-request': () => <ST.BatchRequest nav={nav} params={params} />,
       'request-access': () => <ST.RequestAccess nav={nav} params={params} />,
       'make-video': () => <RES.MakeVideo nav={nav} role={role} />,
@@ -69,6 +75,16 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       'brochures': () => <RES.Brochures nav={nav} role={role} />,
       'signup-sheet': () => <RES.SignUpSheet nav={nav} />,
       'contact-rm': () => <CO.ContactRM nav={nav} />,
+      // points system
+      'earn': () => <PT.EarnCatalog me={me} role={role} nav={nav} />,
+      'submit-activity': () => <PT.SubmitActivity me={me} role={role} nav={nav} params={params} />,
+      'rewards': () => <PT.RewardsStore me={me} nav={nav} />,
+      'points-history': () => <PT.PointsHistory me={me} nav={nav} />,
+      'leaderboard': () => <PT.Leaderboard me={me} nav={nav} />,
+      'fair-checkin': () => <PT.FairCheckIn me={me} role={role} nav={nav} params={params} />,
+      'train': () => <PT.TrainHub me={me} nav={nav} />,
+      'review-queue': () => <PT.ReviewQueue me={me} nav={nav} peer />,
+      'points-admin': () => <PT.PointsAdmin nav={nav} />,
       // parent
       'add-refer': () => <PA.AddRefer nav={nav} params={params} />,
       // rm
@@ -89,21 +105,28 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       profile: () => <PA.ParentProfile me={me} nav={nav} onSignOut={onSignOut} />,
     }[tab]();
   }
+  if (role === 'assistant') {
+    return {
+      queue: () => <PT.ReviewQueue me={me} nav={nav} root />,
+      board: () => <PT.Leaderboard nav={nav} root />,
+      profile: () => <PT.AssistantProfile me={me} nav={nav} onSignOut={onSignOut} />,
+    }[tab]();
+  }
   if (role === 'rm') {
     return {
       inbox: () => <RM.RMInbox me={me} nav={nav} />,
       map: () => <ST.MapScreen nav={nav} role={role} countries={countries} />,
       fairs: () => <RM.RMFairs />,
       schools: () => <RM.RMSchools nav={nav} />,
-      people: () => <RM.RMPeople />,
+      people: () => <RM.RMPeople nav={nav} />,
     }[tab]();
   }
   // student / alumni
   return {
     home: () => <ST.Dashboard me={me} nav={nav} role={role} />,
     map: () => <ST.MapScreen nav={nav} role={role} countries={countries} />,
-    fairs: () => <ST.Fairs role={role} />,
-    status: () => <ST.Status me={me} />,
+    fairs: () => <ST.Fairs role={role} nav={nav} me={me} />,
+    status: () => <PT.PointsHub me={me} nav={nav} />,
     profile: () => <ST.Profile me={me} nav={nav} onSignOut={onSignOut} />,
   }[tab]();
 }
@@ -114,6 +137,7 @@ export function RoleSelect({ onPick }) {
     { key: 'student', label: 'Student Ambassador', icon: 'user', sub: 'Represent us at your old school' },
     { key: 'alumni', label: 'Alumni Ambassador', icon: 'award', sub: 'Open doors through your network' },
     { key: 'parent', label: 'Parent Ambassador', icon: 'users', sub: 'Help Constructor grow — no targets' },
+    { key: 'assistant', label: 'Student Assistant', icon: 'shield', sub: 'Review submissions, train ambassadors' },
     { key: 'rm', label: 'Recruitment Team', icon: 'target', sub: 'Approve, post fairs, manage schools' },
   ];
   return (

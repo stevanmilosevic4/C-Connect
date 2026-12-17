@@ -238,8 +238,11 @@ export function TierLadder({ current, compact = false }) {
                   {cur && <Badge variant="accent">You are here</Badge>}
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{t.tag}</div>
+                {!compact && t.req && (
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--cu-navy)', marginTop: 6 }}>{t.req}</div>
+                )}
                 {!compact && (
-                  <div style={{ display: 'flex', gap: 6, marginTop: 9, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                     <span style={{ fontSize: 11.5, color: 'var(--text-body)' }}>
                       <Icon name="gift" size={13} style={{ display: 'inline', verticalAlign: -2, marginRight: 3 }} />{t.reward}
                     </span>

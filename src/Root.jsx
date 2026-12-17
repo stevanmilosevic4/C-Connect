@@ -11,6 +11,7 @@ const ROLE_META = [
   { key: 'student', label: 'Student', icon: 'user' },
   { key: 'alumni', label: 'Alumni', icon: 'award' },
   { key: 'parent', label: 'Parent', icon: 'users' },
+  { key: 'assistant', label: 'Student Assistant', icon: 'shield' },
   { key: 'rm', label: 'Constructor University Bremen', icon: 'target' },
 ];
 
@@ -138,7 +139,7 @@ export default function Root() {
         <button className="reset" onClick={() => setStage('login')}>
           <Icon name="logout" size={15} /> See login &amp; onboarding
         </button>
-        <div className="note">Tip: tap a map pin → request a visit to walk the full propose-dates → email → approval flow. The Status tab explains the Constructor Theory tiers.</div>
+        <div className="note">Tip: tap a map pin → request a visit to walk the full propose-dates → email → approval flow. The Points tab holds the wallet, rewards store and leaderboard; approve items as Student Assistant and watch the student’s points update.</div>
       </aside>
 
       <div className="device-host">
