@@ -685,7 +685,7 @@ export function TrainHub({ me, nav }) {
 
 // ============ SUPERVISOR REVIEW QUEUE ============
 // Used by student assistants (tab root) and Builder+ peer reviewers (pushed).
-export function ReviewQueue({ me, nav, root = false, peer = false, verifier = 'supervisor' }) {
+export function ReviewQueue({ me, nav, root = false, peer = false, admin = false, verifier = 'supervisor' }) {
   const s = usePoints();
   const mkt = verifier === 'marketing';
   const items = queueFor(s, verifier).filter((x) => !peer || x.who !== me.who);
@@ -753,52 +753,12 @@ export function ReviewQueue({ me, nav, root = false, peer = false, verifier = 's
                 onChange={(e) => setReason({ ...reason, [x.id]: e.target.value })} style={{ fontSize: 13, height: 40 }} />
               <div style={{ display: 'flex', gap: 8 }}>
                 <Button variant="danger-outline" size="sm" block onClick={() => act(x, 'declined')}>Decline</Button>
-                {!peer && !mkt && <Button variant="secondary" size="sm" block iconLeft={<Icon name="flag" size={14} />} onClick={() => escalateEntry(x.id)}>To RM</Button>}
+                {!peer && !mkt && !admin && <Button variant="secondary" size="sm" block iconLeft={<Icon name="flag" size={14} />} onClick={() => escalateEntry(x.id)}>To RM</Button>}
                 <Button variant="primary" size="sm" block iconRight={<Icon name="check" size={15} />} onClick={() => act(x, 'approved')}>Approve</Button>
               </div>
             </Card>
           );
         })}
-      </Screen>
-    </>
-  );
-}
-
-// ============ ASSISTANT — PROFILE / HOW IT WORKS ============
-const JOBS = {
-  assistant: [
-    <>Check the <strong style={{ fontWeight: 700 }}>Review queue</strong> once a day — usually 5 minutes.</>,
-    'Approve, decline with a reason, or send to the Regional Manager if unsure or over 500 points.',
-    'Run ambassador trainings and nudge your WhatsApp group with new activities.',
-    'Never review a friend’s, a trainee’s or your own submission.',
-  ],
-  marketing: [
-    <>Check <strong style={{ fontWeight: 700 }}>Content review</strong> a few times a week.</>,
-    'Approve photos and videos you would publish — approval releases the points.',
-    'Decline with a short reason so ambassadors learn what works.',
-    'Keep the video and photo guidelines up to date.',
-  ],
-};
-
-export function AssistantProfile({ me, nav, onSignOut, kind = 'assistant' }) {
-  return (
-    <>
-      <AppBar title="Profile" />
-      <Screen bg="var(--surface-subtle)">
-        <Card style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-          <Avatar name={me.name} size={56} />
-          <div>
-            <div style={{ fontWeight: 900, fontSize: 18, color: 'var(--cu-navy)' }}>{me.name}</div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{me.role} · {me.region}</div>
-          </div>
-        </Card>
-        <SectionLabel>Your role</SectionLabel>
-        <Card style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, color: 'var(--text-body)', lineHeight: 1.5 }}>
-          {JOBS[kind].map((j, i) => <div key={i}>• {j}</div>)}
-        </Card>
-        {kind === 'assistant' && <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager" sub="Message or email them" right={chev} onClick={() => nav.go('contact-rm')} />}
-        <ListRow icon="settings" iconColor="var(--neutral-600)" title="Settings & notifications" right={chev} onClick={() => nav.go('settings')} />
-        <ListRow icon="logout" iconColor="var(--cu-diversity-red)" title="Sign out" onClick={onSignOut} />
       </Screen>
     </>
   );
@@ -842,7 +802,7 @@ export function PointsAdmin({ nav }) {
         {tab === 'today' && (
           <>
             <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Only escalations and RM-trip confirmations come to you. Everything else is verified automatically, by student assistants, or by marketing.
+              Escalations and RM-trip confirmations. Everyday submissions and photos & videos have their own queues in the Inbox.
             </div>
             {esc.length === 0 && <Card style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>Nothing needs you. 🎉</Card>}
             {esc.map((x) => (

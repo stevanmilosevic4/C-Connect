@@ -10,9 +10,6 @@ import { Icon } from './icons.jsx';
 const ROLE_META = [
   { key: 'student', label: 'Student', icon: 'user' },
   { key: 'alumni', label: 'Alumni', icon: 'award' },
-  { key: 'parent', label: 'Parent', icon: 'users' },
-  { key: 'assistant', label: 'Student Assistant', icon: 'shield' },
-  { key: 'marketing', label: 'Marketing', icon: 'camera' },
   { key: 'rm', label: 'Constructor University Bremen', icon: 'target' },
 ];
 
@@ -123,7 +120,7 @@ export default function Root() {
         <div>
           <div className="brand">C<i>›</i>Connect</div>
           <h1 style={{ marginTop: 14 }}>Constructor University ambassador platform</h1>
-          <p style={{ marginTop: 8 }}>A mobile, map-led app that turns students, alumni and parents into recruiters — and gives the recruitment team one place to approve and manage it all.</p>
+          <p style={{ marginTop: 8 }}>A mobile, map-led app that turns students and alumni into recruiters — and gives Constructor University Bremen (Regional Managers and student assistants) one place to approve and manage it all.</p>
         </div>
         <div>
           <div className="group-label">Switch experience</div>
@@ -140,7 +137,7 @@ export default function Root() {
         <button className="reset" onClick={() => setStage('login')}>
           <Icon name="logout" size={15} /> See login &amp; onboarding
         </button>
-        <div className="note">Tip: tap a map pin → request a visit to walk the full propose-dates → email → approval flow. The Points tab holds the wallet, rewards store and leaderboard; approve items as Student Assistant and watch the student’s points update.</div>
+        <div className="note">Tip: tap a map pin → request a visit to walk the full propose-dates → email → approval flow. The Points tab holds the wallet, rewards store and leaderboard; approve items as Constructor University Bremen and watch the student’s points update.</div>
       </aside>
 
       <div className="device-host">

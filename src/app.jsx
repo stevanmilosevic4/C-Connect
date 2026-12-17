@@ -20,22 +20,6 @@ export const TABS = {
     { key: 'status', label: 'Points', icon: 'award' },
     { key: 'profile', label: 'Profile', icon: 'user' },
   ],
-  parent: [
-    { key: 'home', label: 'Home', icon: 'home' },
-    { key: 'map', label: 'Map', icon: 'map' },
-    { key: 'contacts', label: 'Contacts', icon: 'school' },
-    { key: 'profile', label: 'Profile', icon: 'user' },
-  ],
-  assistant: [
-    { key: 'queue', label: 'Review', icon: 'shield' },
-    { key: 'board', label: 'Leaderboard', icon: 'trophy' },
-    { key: 'profile', label: 'Profile', icon: 'user' },
-  ],
-  marketing: [
-    { key: 'review', label: 'Review', icon: 'camera' },
-    { key: 'guidelines', label: 'Guidelines', icon: 'list' },
-    { key: 'profile', label: 'Profile', icon: 'user' },
-  ],
   rm: [
     { key: 'inbox', label: 'Inbox', icon: 'inbox' },
     { key: 'map', label: 'Map', icon: 'map' },
@@ -89,12 +73,12 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
       'fair-checkin': () => <PT.FairCheckIn me={me} role={role} nav={nav} params={params} />,
       'train': () => <PT.TrainHub me={me} nav={nav} />,
       'review-queue': () => <PT.ReviewQueue me={me} nav={nav} peer />,
+      'admin-review': () => <PT.ReviewQueue me={me} nav={nav} admin />,
+      'content-review': () => <PT.ReviewQueue me={me} nav={nav} admin verifier="marketing" />,
       'points-admin': () => <PT.PointsAdmin nav={nav} />,
       'fairs': () => <ST.Fairs role={role} nav={nav} me={me} pushed />,
       'guidelines': () => <PT.GuidelinesScreen nav={nav} />,
       'rm-leads': () => <PT.RMLeads nav={nav} />,
-      // parent
-      'add-refer': () => <PA.AddRefer nav={nav} params={params} />,
       // rm
       'review': () => <RM.RMReview nav={nav} params={params} />,
       'add-school': () => <RM.AddSchool nav={nav} />,
@@ -105,28 +89,6 @@ function renderScreen(role, tab, view, params, nav, me, onSignOut, countries) {
     if (v) return v();
   }
   // tab roots
-  if (role === 'parent') {
-    return {
-      home: () => <PA.ParentDashboard me={me} nav={nav} />,
-      map: () => <ST.MapScreen nav={nav} role={role} countries={countries} />,
-      contacts: () => <PA.ParentContacts nav={nav} />,
-      profile: () => <PA.ParentProfile me={me} nav={nav} onSignOut={onSignOut} />,
-    }[tab]();
-  }
-  if (role === 'assistant') {
-    return {
-      queue: () => <PT.ReviewQueue me={me} nav={nav} root />,
-      board: () => <PT.Leaderboard nav={nav} root />,
-      profile: () => <PT.AssistantProfile me={me} nav={nav} onSignOut={onSignOut} />,
-    }[tab]();
-  }
-  if (role === 'marketing') {
-    return {
-      review: () => <PT.ReviewQueue me={me} nav={nav} root verifier="marketing" />,
-      guidelines: () => <PT.GuidelinesScreen nav={nav} root />,
-      profile: () => <PT.AssistantProfile me={me} nav={nav} onSignOut={onSignOut} kind="marketing" />,
-    }[tab]();
-  }
   if (role === 'rm') {
     return {
       inbox: () => <RM.RMInbox me={me} nav={nav} />,
@@ -151,10 +113,7 @@ export function RoleSelect({ onPick }) {
   const roles = [
     { key: 'student', label: 'Student Ambassador', icon: 'user', sub: 'Represent us at your old school' },
     { key: 'alumni', label: 'Alumni Ambassador', icon: 'award', sub: 'Open doors through your network' },
-    { key: 'parent', label: 'Parent Ambassador', icon: 'users', sub: 'Help Constructor grow — no targets' },
-    { key: 'assistant', label: 'Student Assistant', icon: 'shield', sub: 'Review submissions, train ambassadors' },
-    { key: 'marketing', label: 'Marketing Team', icon: 'camera', sub: 'Review photos and videos' },
-    { key: 'rm', label: 'Recruitment Team', icon: 'target', sub: 'Approve, post fairs, manage schools' },
+    { key: 'rm', label: 'Constructor University Bremen', icon: 'target', sub: 'Admins — Regional Managers & student assistants' },
   ];
   return (
     <div style={{ flex: 1, overflowY: 'auto', background: 'var(--surface-subtle)', padding: '64px 22px 30px',
