@@ -139,7 +139,8 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 - **[Decided]** Admin **assigns who the RMs are** in the system.
 - **[Decided]** Recruiters (admin) can **turn off / disable a school** for a period.
 - **[Decided]** Admin approves / overrides join requests and activities.
-- **[Decided]** **Verification layers** to keep RM work near zero: Auto (codes, school 1-click confirmation, lead opt-in, Salesforce) → **Student assistants / Builder+ peer reviewers** → Marketing (content) → RM only for escalations & RM trips. Admin fulfils rewards in **one monthly batch**. _In app: Student Assistant role + RM Points & rewards screen._
+- **[Decided]** **Verification layers** to keep RM work near zero: Auto (codes, school 1-click confirmation, lead opt-in, Salesforce) → **Student assistants / Builder+ peer reviewers** → Marketing (content) → RM only for escalations & RM trips. Admin fulfils rewards in **one monthly batch**. _In app: one admin login (Constructor University Bremen) for RMs and student assistants, with review queues + Points & rewards screen._
+- **[Decided 2026-12-17]** **Only three logins:** Student, Alumni, Constructor University Bremen (admins — RMs or student assistants). No separate Marketing, Student Assistant or Parent login.
 
 <a id="10-integrations"></a>
 ## 10. Integrations

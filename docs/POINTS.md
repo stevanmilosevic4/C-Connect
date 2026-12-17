@@ -156,13 +156,13 @@ Shown on every video and photo submission, marked _"Draft — marketing team to 
 ## 9. What's in the app now
 - **Activities tab (students & alumni):** every activity in one place, grouped — Visits & fairs · Students & leads · Photos & videos · On campus · Train & mentor. Each shows its points and **where it goes** (School, Automatic, Regional Manager, Marketing, Recruitment team). Fairs moved here from the tab bar.
 - **Refer a student with feedback:** interest level, level of study, area of interest, start date, the ambassador's notes and contact consent. Goes straight to the Regional Manager's **Student leads** screen (email / WhatsApp / mark contacted).
-- **Marketing (new role):** Content review queue for photos, videos and reels, plus the guidelines.
 - **Ambassador (student / alumni):** Points tab (wallet, level progress, journey) · Earn catalog with verification for every activity · generic Submit form · Rewards store with redeem/cancel · Points history · Season leaderboard · Fair check-in · Train & mentor (Constructor) · Review peers (Builder+).
-- **Student Assistant (new role):** Review queue (approve / decline with reason / escalate to RM / bulk-approve trusted) · Leaderboard · job description.
 - **Regional Manager:** Points banner in Inbox · Points & rewards admin (Needs you · Rewards batch · Points table · Automation switches + fair codes) · People ranked by points and level.
 - **Vouchers:** shown on Activities, Earn, Submit, visit/fair/video screens. Points tab has an **Amazon vouchers** row (earned · in this month's batch · pending). History shows each voucher (on approval → in monthly batch → sent). RM **Rewards batch** lists vouchers due with a € total; **Mark batch as sent** covers store rewards and vouchers. Reviewers see the voucher next to the points.
+- **Logins:** only three — Student, Alumni, Constructor University Bremen. The admin login is shared by Regional Managers and student assistants. Marketing has no login; whoever is on duty reviews photos and videos against marketing's guidelines.
+- **Admin Inbox:** Points & rewards · Submissions to review · Photos & videos · Student leads.
 - **Backend:** `points_ledger`, `redemptions`, `points_balances` view in `supabase/schema.sql`; the app mirrors to them when Supabase is configured.
-- Demo data is shared across roles: approve something as Student Assistant and it appears in the student's wallet.
+- Demo data is shared across roles: approve something as Constructor University Bremen and it appears in the student's wallet.
 
 ## 10. Still needed for production
 - **Finance/legal check** on gift cards (tax treatment as a non-profit) and the housing/scholarship perks.
