@@ -7,7 +7,7 @@
 > Tags: **[Decided]** settled · **[Idea]** proposed, not final · **[Open]** needs a decision ·
 > _In app_ / _Partly in app_ / _Not yet_ = where the current demo stands.
 >
-> _Last updated: 2026-12-17 (Activities tab, referrals with feedback, Marketing review — see [POINTS.md](POINTS.md))._
+> _Last updated: 2026-12-17 (gamification specifics + Salesforce as the single approval hub; Activities tab, referrals with feedback, Marketing review — see [POINTS.md](POINTS.md))._
 
 ---
 
@@ -33,6 +33,9 @@
 - **[Decided]** Students log in and **earn points + money + merch + status** for recruitment activities. (Almost) every approved activity earns something.
 - **[Decided]** Points value for every activity — see [POINTS.md](POINTS.md).
 - _In app_: full points system — wallet, earn catalog, rewards store, history, leaderboard, supervisor queue, RM admin.
+- **[Decided]** **Gamification specifics:** a **leaderboard** where ambassadors **compete**, earn **points**, climb **levels** (Catalyst → Builder → Constructor), and redeem for **branded merch (hoodies), gift cards, experiences and level perks**. _In app._
+- **[Decided]** **Open to the whole university + alumni** — any current student or alumnus can join, compete and contribute.
+- **[Decided]** Ambassadors also **teach / onboard new ambassadors** (student assistants train their peers), and earn for it.
 
 <a id="2-people"></a>
 ## 2. People & engagement model (WhatsApp, RMs, student assistants)
@@ -144,6 +147,7 @@ Everything that is **useful to marketing/recruitment** should be able to earn. F
 <a id="10-integrations"></a>
 ## 10. Integrations
 - **[Decided]** **Salesforce** — schools/CRM; read schools into the app, (likely) push leads/visits back. _Not yet._
+- **[Decided]** **Salesforce is the single approval hub.** Every request (school visit, event, join-a-trip, lead, add-school) **routes directly into Salesforce**; recruitment, marketing and communications **approve or decline right there — no second platform to learn**. One system = less overhead and easier work for the whole team (marketing, communications, recruitment).
 - **[Decided]** **SharePoint** — marketing content store + review. _Not yet._
 - **[Decided]** **Email** — visit emails **send from the student's own address** (needs a mail integration / OAuth per student, or send-as). _Not yet._
 - _Today the demo is backed by Supabase (uploads/approvals slice) + mock data; the above are the production integrations._
