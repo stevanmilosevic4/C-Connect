@@ -57,18 +57,17 @@ only module screens import; it degrades gracefully when unconfigured).
 ## What's inside
 
 The app reproduces the design's review surface: a side-rail role switcher next to
-an iOS device frame. Four ambassador experiences:
+an iOS device frame. Three logins — Student, Alumni and Constructor University Bremen:
 
 - **Student / Alumni** — dashboard with points wallet + level progress, the
   schools map, school detail + history, the 2-step visit request → email preview →
   approval flow, log-visit (photos), the **Activities** tab (every way to help, incl.
   fairs and referrals with feedback for the Regional Manager), the **Points** tab
   (earn catalog, rewards store, history, leaderboard, train & mentor), and profile.
-- **Student Assistant** — review queue for submissions the system can't auto-verify.
-- **Marketing** — content review for photos, videos and reels, plus the guidelines.
-- **Parent** — contribution dashboard, add-school / refer-student, contacts.
-- **Regional Manager** — country inbox, request review (approve / decline & send),
-  fair management, school database, ambassador activity, **Points & rewards** admin.
+- **Constructor University Bremen** (admins: Regional Managers and student
+  assistants) — country inbox, request review (approve / decline & send), review
+  queues for submissions and photos & videos, student leads, fair management,
+  school database, ambassador activity, **Points & rewards** admin.
 
 The points system is specified in [`docs/POINTS.md`](docs/POINTS.md); its rules
 live in `src/points.js` and the shared demo ledger in `src/lib/points-store.js`.
@@ -84,7 +83,7 @@ src/
   ios-frame.jsx       iOS device bezel / status bar
   shell.jsx           AppBar, TabBar, MapView, TierLadder, TerminalProgress, …
   screens/student.jsx Student & Alumni screens
-  screens/other.jsx   Parent & Regional Manager screens
+  screens/other.jsx   Constructor University Bremen (admin) screens
   screens/points.jsx  Points system screens (all roles)
   points.js           Points rules: activities, levels, rewards, fraud rules
   lib/points-store.js Shared points ledger (localStorage + Supabase mirror)

@@ -88,8 +88,8 @@ export const inbox = [
     visits: 7, dates: ['12 Mar', '18 Mar'], note: 'Happy to present to final-year students.', when: '2h ago' },
   { id: 'i2', school: 'stmary', ambassador: 'Jonas Krause', role: 'Alumni', level: 'Constructor',
     visits: 14, dates: ['22 Mar'], note: 'I graduated from Constructor in 2019, CS.', when: '5h ago' },
-  { id: 'i3', school: 'westfield', ambassador: 'Thomas Becker', role: 'Parent', level: '—',
-    visits: 3, dates: ['28 Mar'], note: 'My daughter attends; I know the head teacher.', when: '1d ago' },
+  { id: 'i3', school: 'westfield', ambassador: 'Sanne de Vries', role: 'Alumni', level: 'Builder',
+    visits: 3, dates: ['28 Mar'], note: 'My old school — I know the head teacher.', when: '1d ago' },
   { id: 'i4', school: 'mozart', ambassador: 'Lukas Gruber', role: 'Student', level: 'Catalyst',
     visits: 2, dates: ['15 Apr'], note: 'I can present in German or English.', when: '3h ago' },
   { id: 'i5', school: 'amstel', ambassador: 'Sanne de Vries', role: 'Alumni', level: 'Builder',
@@ -147,7 +147,7 @@ export const logs = {
     { type: 'visited', date: '03 Oct 2024', by: 'Jonas Krause', detail: 'First contact visit' },
   ],
   westfield: [
-    { type: 'declined', date: '20 Jan 2025', by: 'Thomas Becker',
+    { type: 'declined', date: '20 Jan 2025', by: 'Lukas Gruber',
       reason: 'Head teacher on sabbatical — no decision-maker available until April.' },
   ],
 };
@@ -210,13 +210,11 @@ export const notifications = {
     { id: 'n4', icon: 'star', color: 'var(--cu-mobility-blue)', title: 'New fair near you',
       sub: 'Berlin Education Expo · 04–05 Apr', when: '3d ago' },
   ],
-  parent: [
-    { id: 'p1', icon: 'checkCircle', color: 'var(--cu-healthy-green)', title: 'School added',
-      sub: 'Humboldt Schule — recruitment team notified', when: '1d ago' },
-    { id: 'p2', icon: 'handshake', color: 'var(--cu-mobility-blue)', title: 'Thank you',
-      sub: 'Your referral reached our team', when: '4d ago' },
-  ],
   rm: [
+    { id: 'a1', icon: 'shield', color: 'var(--cu-confident-blue)', title: 'Submissions to review',
+      sub: 'Visit photos, a fair bonus and 2 social posts', when: '1h ago' },
+    { id: 'm1', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'New content to review',
+      sub: 'A reel, a day-in-the-life video and a photo set', when: '1h ago' },
     { id: 'rn1', icon: 'inbox', color: 'var(--cu-mobility-blue)', title: 'New visit request',
       sub: 'Maria Sánchez · Lincoln High School', when: '2h ago', kind: 'info' },
     { id: 'rn2', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'Video submitted',
@@ -230,16 +228,6 @@ export const notifications = {
   ],
 };
 notifications.alumni = notifications.student;
-notifications.marketing = [
-  { id: 'm1', icon: 'camera', color: 'var(--cu-mobility-blue)', title: 'New content to review',
-    sub: 'A reel, a day-in-the-life video and a photo set', when: '1h ago' },
-];
-notifications.assistant = [
-  { id: 'a1', icon: 'shield', color: 'var(--cu-confident-blue)', title: '4 items to review',
-    sub: 'Visit photos, a fair bonus and 2 social posts', when: '1h ago' },
-  { id: 'a2', icon: 'zap', color: 'var(--cu-healthy-green)', title: '17 auto-verified this week',
-    sub: 'Fair check-ins, school confirmations, lead opt-ins', when: '1d ago' },
-];
 
 export const me = {
   student: { who: 'maria', region: 'Germany', name: 'Maria Sánchez', role: 'Student Ambassador', field: 'Robotics & Intelligent Systems',
@@ -248,10 +236,6 @@ export const me = {
   alumni: { who: 'jonas', region: 'Germany', name: 'Jonas Krause', role: 'Alumni Ambassador', field: 'Computer Science',
     year: '2019', level: 'constructor', visits: 14, fairs: 5, earned: 350, toNext: 0, progress: 10, progressMax: 10,
     countries: ['Germany', 'Austria'], video: { status: 'verified', verifiedOn: '2026-02-10' } },
-  parent: { name: 'Thomas Becker', role: 'Parent Ambassador', child: 'Lena, applying 2026',
-    schoolsAdded: 4, visits: 3, referrals: 2, countries: ['Germany'], video: { status: 'none', verifiedOn: null } },
-  assistant: { who: 'sofia', name: 'Sofia Petrova', role: 'Student Assistant', region: 'Germany' },
-  marketing: { who: 'clara', name: 'Clara Weiss', role: 'Marketing Team', region: 'Bremen' },
   rm: { name: 'Lena Vogt', role: 'Regional Manager', region: 'Germany', pending: 3,
     ambassadors: 24, schools: 48, fairs: 3 },
 };

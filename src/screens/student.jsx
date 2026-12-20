@@ -197,7 +197,7 @@ function InstrRow({ icon, color, label, need, sub, onClick }) {
 }
 
 export function MapScreen({ nav, role = 'student', countries }) {
-  const isAmbassador = role !== 'rm';          // students, alumni, parents (not the RM admin view)
+  const isAmbassador = role !== 'rm';          // students & alumni (not the admin view)
   const restricted = role === 'student';        // only students are limited to their sign-up countries
   const myCountries = restricted ? (countries && countries.length ? countries : ['Germany']) : allCountries;
   const lockedCountries = restricted ? allCountries.filter((c) => !myCountries.includes(c)) : [];

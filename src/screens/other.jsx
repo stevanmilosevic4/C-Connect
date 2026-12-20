@@ -1,4 +1,4 @@
-// C>Connect — Parent & Regional Manager screens.
+// C>Connect — Constructor University Bremen (admin) screens.
 import React from 'react';
 import { Button, Card, Badge, StatusPill, Avatar, Chip } from '../ds/index.jsx';
 import { Icon } from '../icons.jsx';
@@ -8,125 +8,6 @@ import { usePoints, summary, queueFor, PEOPLE, leadsOf, vouchersDue } from '../l
 import { fmt } from '../points.js';
 
 const lbl = { fontSize: 13, fontWeight: 600, color: 'var(--text-strong)' };
-
-// ============ PARENT — DASHBOARD ============
-export function ParentDashboard({ me, nav }) {
-  return (
-    <>
-      <AppBar left={<Avatar name={me.name} size={40} />} title={`Hi, ${me.name.split(' ')[0]}`}
-        subtitle={me.role} right={<RoundBtn name="bell" badge onClick={() => nav.go('notifications')} />} />
-      <Screen bg="var(--surface-subtle)">
-        <Card variant="accent" elevation="raised" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Icon name="handshake" size={20} color="var(--cu-navy)" />
-            <span style={{ fontWeight: 900, fontSize: 15, color: 'var(--cu-navy)' }}>Your contribution</span>
-          </div>
-          <div style={{ fontSize: 13.5, color: 'var(--text-body)' }}>
-            Thank you for helping Constructor grow. Parent ambassadors open doors — no targets, no rewards, just impact.
-          </div>
-        </Card>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <StatTile value={me.schoolsAdded} label="Schools added" />
-          <StatTile value={me.visits} label="Visits" />
-          <StatTile value={me.referrals} label="Referrals" accent="var(--cu-mobility-blue)" />
-        </div>
-        <Button variant="accent" size="lg" block iconLeft={<Icon name="map" size={20} />}
-          onClick={() => nav.setTab('map')}>Find schools on map</Button>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <Button variant="secondary" size="md" block iconLeft={<Icon name="plus" size={18} />}
-            onClick={() => nav.go('add-refer', { tab: 'school' })}>Add school</Button>
-          <Button variant="secondary" size="md" block iconLeft={<Icon name="phone" size={18} />}
-            onClick={() => nav.go('add-refer', { tab: 'refer' })}>Refer student</Button>
-        </div>
-        <SectionLabel>Recent</SectionLabel>
-        <ListRow icon="school" title="Gymnasium West" sub="Visit · approved" right={<StatusPill status="approved" />} />
-        <ListRow icon="plus" iconColor="var(--cu-mobility-blue)" title="Added: Humboldt Schule" sub="Sent to recruitment team" right={<StatusPill status="sent">Saved</StatusPill>} />
-      </Screen>
-    </>
-  );
-}
-
-// ============ PARENT — ADD / REFER ============
-export function AddRefer({ nav, params }) {
-  const [tab, setTab] = React.useState(params.tab || 'school');
-  return (
-    <>
-      <AppBar left={<RoundBtn name="chevronLeft" onClick={nav.back} />} title="Add & refer" />
-      <Screen bg="var(--surface-subtle)">
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Chip active={tab === 'school'} onClick={() => setTab('school')}>Add a school</Chip>
-          <Chip active={tab === 'refer'} onClick={() => setTab('refer')}>Refer a student</Chip>
-        </div>
-        {tab === 'school' ? (
-          <>
-            <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>Know a school Constructor should reach? Tell us and the recruitment team takes it from there.</div>
-            <Field label="School name" ph="e.g. Gymnasium West" />
-            <Field label="City" ph="Dortmund" />
-            <Field label="Contact person & email" ph="Name · email (if known)" />
-            <div><label style={lbl}>How do you know them?</label>
-              <textarea className="cu-input" rows={3} placeholder="A line of context…" style={{ marginTop: 6 }} /></div>
-            <Button variant="primary" size="lg" block iconRight={<Icon name="arrowRight" size={18} />}
-              onClick={nav.back}>Submit to recruitment team</Button>
-          </>
-        ) : (
-          <>
-            <div style={{ fontSize: 13.5, color: 'var(--text-muted)' }}>Suggest a student Constructor should meet. We’ll reach out personally.</div>
-            <Field label="Student name" ph="Full name" />
-            <Field label="School" ph="Their current school" />
-            <div><label style={lbl}>Why would they be a good fit?</label>
-              <textarea className="cu-input" rows={3} placeholder="A short note…" style={{ marginTop: 6 }} /></div>
-            <Button variant="primary" size="lg" block iconRight={<Icon name="arrowRight" size={18} />}
-              onClick={nav.back}>Send referral</Button>
-          </>
-        )}
-      </Screen>
-    </>
-  );
-}
-
-function Field({ label, ph }) {
-  return (
-    <div>
-      <label style={lbl}>{label}</label>
-      <input className="cu-input" placeholder={ph} style={{ marginTop: 6 }} />
-    </div>
-  );
-}
-
-export function ParentContacts() {
-  return (
-    <>
-      <AppBar title="Contacts" subtitle="Schools you’ve added" right={<RoundBtn name="plus" />} />
-      <Screen bg="var(--surface-subtle)">
-        {schools.filter((s) => ['new', 'contacted'].includes(s.status)).map((s) => (
-          <ListRow key={s.id} icon="school" title={s.name} sub={`${s.city} · ${s.status === 'new' ? 'awaiting contact' : 'contacted'}`}
-            right={statusPill(s.status)} />
-        ))}
-      </Screen>
-    </>
-  );
-}
-
-export function ParentProfile({ me, nav, onSignOut }) {
-  return (
-    <>
-      <AppBar title="Profile" right={<RoundBtn name="bell" badge onClick={() => nav.go('notifications')} />} />
-      <Screen bg="var(--surface-subtle)">
-        <Card style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-          <Avatar name={me.name} size={56} />
-          <div>
-            <div style={{ fontWeight: 900, fontSize: 18, color: 'var(--cu-navy)' }}>{me.name}</div>
-            <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{me.role}</div>
-            <div style={{ fontSize: 12.5, color: 'var(--text-subtle)', marginTop: 2 }}>Parent of {me.child}</div>
-          </div>
-        </Card>
-        <ListRow icon="phone" iconColor="var(--cu-healthy-green)" title="Your Regional Manager" sub="Message or email them" right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('contact-rm')} />
-        <ListRow icon="settings" iconColor="var(--neutral-600)" title="Settings & notifications" right={<Icon name="chevronRight" size={18} color="var(--neutral-400)" />} onClick={() => nav.go('settings')} />
-        <ListRow icon="logout" iconColor="var(--cu-diversity-red)" title="Sign out" onClick={onSignOut} />
-      </Screen>
-    </>
-  );
-}
 
 // ============ RM — INBOX ============
 // Points summary for the RM: only what needs them, one tap away.
@@ -161,6 +42,22 @@ function LeadsRow({ nav }) {
   );
 }
 
+// Review queues — handled by whoever is on duty (Regional Manager or student assistant).
+function ReviewRows({ nav }) {
+  const s = usePoints();
+  const sub = queueFor(s, 'supervisor').length;
+  const mkt = queueFor(s, 'marketing').length;
+  const chev = <Icon name="chevronRight" size={18} color="var(--neutral-400)" />;
+  return (
+    <>
+      <ListRow icon="shield" iconColor="var(--cu-confident-blue)" title="Submissions to review"
+        sub={`${sub} waiting · visit photos, fair bonuses, posts, tours`} right={chev} onClick={() => nav.go('admin-review')} />
+      <ListRow icon="camera" iconColor="var(--cu-mobility-blue)" title="Photos & videos"
+        sub={`${mkt} waiting · check against marketing guidelines`} right={chev} onClick={() => nav.go('content-review')} />
+    </>
+  );
+}
+
 export function RMInbox({ me, nav }) {
   const [country, setCountry] = React.useState('All');
   const list = inbox.filter((it) => country === 'All' || school(it.school).country === country);
@@ -171,6 +68,7 @@ export function RMInbox({ me, nav }) {
         right={<RoundBtn name="bell" badge onClick={() => nav.go('notifications')} />} />
       <Screen bg="var(--surface-subtle)">
         <PointsBanner nav={nav} />
+        <ReviewRows nav={nav} />
         <LeadsRow nav={nav} />
         <div style={{ display: 'flex', gap: 8, overflowX: 'auto' }}>
           <Chip active={country === 'All'} onClick={() => setCountry('All')}>All countries</Chip>
